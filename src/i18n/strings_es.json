@@ -101,6 +101,18 @@
       "unknownSpectralType": "desconocido",
       "responses": {
         "presetAppliedPattern": "{{preset}} seleccionado. El planeta orbita cada {{period}} días y la amplitud de velocidad de la estrella es de {{amplitude}} metros por segundo."
+      },
+      "helpText": {
+        "preset": "Carga un sistema planetario predefinido para establecer a la vez la masa del planeta, la masa de la estrella y los parámetros orbitales.",
+        "planetMass": "Ajusta la masa del planeta en una escala logarítmica para cambiar la amplitud del cabeceo en velocidad radial de la estrella.",
+        "semimajorAxis": "Ajusta el semieje mayor de la órbita en una escala logarítmica para cambiar el periodo orbital y la velocidad de cabeceo.",
+        "eccentricity": "Ajusta cuán alargada es la órbita elíptica, cambiando la simetría de la curva de velocidad radial.",
+        "starMass": "Ajusta la masa de la estrella anfitriona, actualizando su tipo espectral, el periodo orbital y la amplitud de velocidad radial.",
+        "inclination": "Inclina el plano orbital respecto a la línea de visión desde la Tierra; 90 grados es de canto y 0 grados es de frente.",
+        "longitude": "Gira la orientación del periastro respecto a la línea de visión, desplazando la asimetría de la curva de velocidad.",
+        "noise": "Ajusta la dispersión aleatoria de velocidad añadida a las mediciones simuladas en una escala logarítmica.",
+        "numberOfMeasurements": "Ajusta cuántas mediciones simuladas de velocidad radial se muestrean a lo largo de la órbita en una escala logarítmica.",
+        "showMultipleViews": "Alterna entre una sola vista orbital bidimensional y una pantalla de cuatro paneles con vistas lateral, desde la Tierra, 2D y 3D."
       }
     },
     "transit": {
@@ -119,6 +131,16 @@
         "presetAppliedPattern": "{{preset}} seleccionado. {{state}}",
         "transitsPattern": "El planeta transita frente a su estrella y bloquea {{depth}} de su luz durante {{duration}} horas.",
         "noTransit": "El planeta no transita frente a su estrella."
+      },
+      "helpText": {
+        "preset": "Carga un sistema planetario predefinido para establecer a la vez los parámetros del planeta, la estrella y la órbita.",
+        "planetRadius": "Ajusta el radio del planeta en una escala logarítmica para cambiar cuánta luz estelar se bloquea durante el tránsito.",
+        "starMass": "Ajusta la masa y el radio de secuencia principal de la estrella anfitriona, cambiando el periodo orbital y la profundidad relativa del tránsito.",
+        "semimajorAxis": "Ajusta el semieje mayor de la órbita en una escala logarítmica para cambiar el periodo orbital, la duración del tránsito y si ocurre un tránsito.",
+        "eccentricity": "Ajusta cuán alargada es la órbita, desplazando el momento y la duración del tránsito.",
+        "inclination": "Inclina el plano orbital respecto a la línea de visión desde la Tierra; los tránsitos solo ocurren cerca de 90 grados (de canto).",
+        "longitude": "Gira la orientación del periastro respecto a la línea de visión, cambiando la velocidad y la distancia del planeta durante el tránsito.",
+        "noise": "Ajusta la dispersión aleatoria de flujo añadida a las mediciones simuladas de la curva de luz en una escala logarítmica."
       }
     }
   },

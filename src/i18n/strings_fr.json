@@ -101,6 +101,18 @@
       "unknownSpectralType": "inconnu",
       "responses": {
         "presetAppliedPattern": "{{preset}} sélectionné. La planète orbite tous les {{period}} jours et l'amplitude de vitesse de l'étoile est de {{amplitude}} mètres par seconde."
+      },
+      "helpText": {
+        "preset": "Chargez un système planétaire prédéfini pour régler simultanément la masse de la planète, la masse de l'étoile et les paramètres orbitaux.",
+        "planetMass": "Ajustez la masse de la planète sur une échelle logarithmique pour modifier l'amplitude de l'oscillation en vitesse radiale de l'étoile.",
+        "semimajorAxis": "Ajustez le demi-grand axe de l'orbite sur une échelle logarithmique pour modifier la période orbitale et la vitesse d'oscillation.",
+        "eccentricity": "Ajustez l'allongement de l'orbite elliptique, ce qui modifie la symétrie de la courbe de vitesse radiale.",
+        "starMass": "Ajustez la masse de l'étoile hôte, ce qui met à jour son type spectral, la période orbitale et l'amplitude de vitesse radiale.",
+        "inclination": "Inclinez le plan orbital par rapport à la ligne de visée depuis la Terre ; 90 degrés correspond à une vue par la tranche et 0 degré à une vue de face.",
+        "longitude": "Faites pivoter l'orientation du périastre par rapport à la ligne de visée, ce qui modifie l'asymétrie de la courbe de vitesse.",
+        "noise": "Ajustez la dispersion aléatoire de vitesse ajoutée aux mesures simulées sur une échelle logarithmique.",
+        "numberOfMeasurements": "Ajustez le nombre de mesures simulées de vitesse radiale réparties sur l'orbite sur une échelle logarithmique.",
+        "showMultipleViews": "Basculez entre la vue orbitale bidimensionnelle unique et l'affichage à quatre vues (latérale, depuis la Terre, 2D et 3D)."
       }
     },
     "transit": {
@@ -119,6 +131,16 @@
         "presetAppliedPattern": "{{preset}} sélectionné. {{state}}",
         "transitsPattern": "La planète transite devant son étoile et bloque {{depth}} de sa lumière pendant {{duration}} heures.",
         "noTransit": "La planète ne transite pas devant son étoile."
+      },
+      "helpText": {
+        "preset": "Chargez un système planétaire prédéfini pour régler simultanément la planète, l'étoile et les paramètres orbitaux.",
+        "planetRadius": "Ajustez le rayon de la planète sur une échelle logarithmique pour modifier la fraction de lumière stellaire bloquée pendant le transit.",
+        "starMass": "Ajustez la masse et le rayon sur la séquence principale de l'étoile hôte, ce qui modifie la période orbitale et la profondeur relative du transit.",
+        "semimajorAxis": "Ajustez le demi-grand axe de l'orbite sur une échelle logarithmique pour modifier la période orbitale, la durée du transit et son occurrence.",
+        "eccentricity": "Ajustez l'allongement de l'orbite, ce qui modifie l'instant et la durée du transit.",
+        "inclination": "Inclinez le plan orbital par rapport à la ligne de visée depuis la Terre ; un transit ne se produit qu'à proximité de 90 degrés (par la tranche).",
+        "longitude": "Faites pivoter l'orientation du périastre par rapport à la ligne de visée, ce qui modifie la vitesse et la distance de la planète lors du transit.",
+        "noise": "Ajustez la dispersion aléatoire de flux ajoutée aux mesures simulées de la courbe de lumière sur une échelle logarithmique."
       }
     }
   },

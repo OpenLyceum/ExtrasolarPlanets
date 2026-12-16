@@ -47,6 +47,8 @@ type CreateNumberControlSelfOptions = {
   significantFigures?: number;
   /** Accessible name; defaults to the visible title. */
   accessibleName?: TReadOnlyProperty<string>;
+  /** Accessible help text describing what the control adjusts. */
+  accessibleHelpText?: TReadOnlyProperty<string>;
   /** Extra NumberControl options merged last. */
   numberControlOptions?: NumberControlOptions;
 };
@@ -162,6 +164,7 @@ export function createNumberControl(
       {
         delta,
         accessibleName: options.accessibleName ?? titleProperty,
+        ...(options.accessibleHelpText && { accessibleHelpText: options.accessibleHelpText }),
         titleNodeOptions: {
           fill: ExtrasolarPlanetsColors.textColorProperty,
           maxWidth: 160,

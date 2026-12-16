@@ -54,6 +54,7 @@ export class RadialVelocityControlPanel extends ExtrasolarPlanetsPanel {
     }));
     const presetComboBox = new ComboBox(model.presetProperty, presetItems, listParent, {
       accessibleName: a11yStrings.controls.presetStringProperty,
+      accessibleHelpText: a11yStrings.helpText.presetStringProperty,
       xMargin: 8,
       listPosition: "below",
     });
@@ -62,48 +63,78 @@ export class RadialVelocityControlPanel extends ExtrasolarPlanetsPanel {
       controls.planetMassStringProperty,
       model.planetMassProperty,
       RV_PLANET_MASS_RANGE,
-      { unitsProperty: units.mJupiterStringProperty, logarithmic: true, significantFigures: 3 },
+      {
+        unitsProperty: units.mJupiterStringProperty,
+        logarithmic: true,
+        significantFigures: 3,
+        accessibleHelpText: a11yStrings.helpText.planetMassStringProperty,
+      },
     );
     const semimajorAxisControl = createNumberControl(
       controls.semimajorAxisStringProperty,
       model.semimajorAxisProperty,
       RV_SEMIMAJOR_AXIS_RANGE,
-      { unitsProperty: units.auStringProperty, logarithmic: true, significantFigures: 3 },
+      {
+        unitsProperty: units.auStringProperty,
+        logarithmic: true,
+        significantFigures: 3,
+        accessibleHelpText: a11yStrings.helpText.semimajorAxisStringProperty,
+      },
     );
     const eccentricityControl = createNumberControl(
       controls.eccentricityStringProperty,
       model.eccentricityProperty,
       RV_ECCENTRICITY_RANGE,
-      { decimalPlaces: 2, delta: 0.01 },
+      { decimalPlaces: 2, delta: 0.01, accessibleHelpText: a11yStrings.helpText.eccentricityStringProperty },
     );
     const starMassControl = createNumberControl(
       controls.starMassStringProperty,
       model.starMassProperty,
       RV_STAR_MASS_RANGE,
-      { unitsProperty: units.mSunStringProperty, decimalPlaces: 2, delta: 0.01 },
+      {
+        unitsProperty: units.mSunStringProperty,
+        decimalPlaces: 2,
+        delta: 0.01,
+        accessibleHelpText: a11yStrings.helpText.starMassStringProperty,
+      },
     );
     const inclinationControl = createNumberControl(
       controls.inclinationStringProperty,
       model.inclinationProperty,
       RV_INCLINATION_RANGE,
-      { unitsProperty: units.degreesStringProperty, decimalPlaces: 1, delta: 0.5 },
+      {
+        unitsProperty: units.degreesStringProperty,
+        decimalPlaces: 1,
+        delta: 0.5,
+        accessibleHelpText: a11yStrings.helpText.inclinationStringProperty,
+      },
     );
     const longitudeControl = createNumberControl(
       controls.longitudeStringProperty,
       model.longitudeProperty,
       RV_LONGITUDE_RANGE,
-      { unitsProperty: units.degreesStringProperty, decimalPlaces: 0, delta: 1 },
+      {
+        unitsProperty: units.degreesStringProperty,
+        decimalPlaces: 0,
+        delta: 1,
+        accessibleHelpText: a11yStrings.helpText.longitudeStringProperty,
+      },
     );
     const noiseControl = createNumberControl(controls.noiseStringProperty, model.noiseProperty, RV_NOISE_RANGE, {
       unitsProperty: units.metersPerSecondStringProperty,
       logarithmic: true,
       significantFigures: 2,
+      accessibleHelpText: a11yStrings.helpText.noiseStringProperty,
     });
     const numberControl = createNumberControl(
       controls.numberOfMeasurementsStringProperty,
       model.numberOfMeasurementsProperty,
       RV_NUMBER_OF_MEASUREMENTS_RANGE,
-      { decimalPlaces: 0, logarithmic: true },
+      {
+        decimalPlaces: 0,
+        logarithmic: true,
+        accessibleHelpText: a11yStrings.helpText.numberOfMeasurementsStringProperty,
+      },
     );
     const animationSpeedControl = createNumberControl(
       controls.animationSpeedStringProperty,
@@ -115,12 +146,14 @@ export class RadialVelocityControlPanel extends ExtrasolarPlanetsPanel {
     const makeCheckbox = (
       property: typeof model.showTheoreticalCurveProperty,
       labelProperty: typeof controls.planetMassStringProperty,
+      accessibleHelpText?: TReadOnlyProperty<string>,
     ): Checkbox =>
       new Checkbox(
         property,
         new RichText(labelProperty, { fill: ExtrasolarPlanetsColors.textColorProperty, font: new PhetFont(13) }),
         {
           accessibleName: labelProperty,
+          ...(accessibleHelpText && { accessibleHelpText }),
           checkboxColor: ExtrasolarPlanetsColors.textColorProperty,
           checkboxColorBackground: ExtrasolarPlanetsColors.panelBackgroundColorProperty,
         },
@@ -134,7 +167,11 @@ export class RadialVelocityControlPanel extends ExtrasolarPlanetsPanel {
       model.showSimulatedMeasurementsProperty,
       controls.showSimulatedMeasurementsStringProperty,
     );
-    const showViewsCheckbox = makeCheckbox(model.showMultipleViewsProperty, controls.showMultipleViewsStringProperty);
+    const showViewsCheckbox = makeCheckbox(
+      model.showMultipleViewsProperty,
+      controls.showMultipleViewsStringProperty,
+      a11yStrings.helpText.showMultipleViewsStringProperty,
+    );
 
     // ── Readouts ────────────────────────────────────────────────────────────────
     const starPropertiesNode = new StarPropertiesNode(

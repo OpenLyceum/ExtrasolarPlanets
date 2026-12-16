@@ -101,6 +101,18 @@
       "unknownSpectralType": "unknown",
       "responses": {
         "presetAppliedPattern": "{{preset}} selected. The planet orbits every {{period}} days, and the star's velocity amplitude is {{amplitude}} meters per second."
+      },
+      "helpText": {
+        "preset": "Load a preset planetary system to set planet mass, star mass, and orbital parameters together.",
+        "planetMass": "Adjust the planet's mass on a logarithmic scale to change the star's radial-velocity wobble amplitude.",
+        "semimajorAxis": "Adjust the orbit's semimajor axis on a logarithmic scale to change the orbital period and wobble speed.",
+        "eccentricity": "Adjust how elongated the elliptical orbit is, changing the symmetry of the radial-velocity curve.",
+        "starMass": "Adjust the host star's mass, updating its spectral type, orbital period, and radial-velocity amplitude.",
+        "inclination": "Tilt the orbital plane relative to Earth's line of sight; 90 degrees is edge-on and 0 degrees is face-on.",
+        "longitude": "Rotate the orbit's periapsis orientation relative to Earth's line of sight, shifting the skewness of the velocity curve.",
+        "noise": "Adjust the random velocity scatter added to the simulated measurements on a logarithmic scale.",
+        "numberOfMeasurements": "Adjust how many simulated radial-velocity measurements are sampled around the orbit on a logarithmic scale.",
+        "showMultipleViews": "Toggle between the single two-dimensional orbit view and a four-panel display with side, Earth, 2D, and 3D views."
       }
     },
     "transit": {
@@ -119,6 +131,16 @@
         "presetAppliedPattern": "{{preset}} selected. {{state}}",
         "transitsPattern": "The planet transits its star, blocking {{depth}} of its light for {{duration}} hours.",
         "noTransit": "The planet does not transit its star."
+      },
+      "helpText": {
+        "preset": "Load a preset planetary system to set planet, star, and orbital parameters together.",
+        "planetRadius": "Adjust the planet's radius on a logarithmic scale to change how much starlight is blocked during transit.",
+        "starMass": "Adjust the host star's mass and main-sequence radius, changing orbital period and relative transit depth.",
+        "semimajorAxis": "Adjust the orbit's semimajor axis on a logarithmic scale to change orbital period, transit duration, and whether a transit occurs.",
+        "eccentricity": "Adjust how elongated the orbit is, shifting the timing and duration of the transit.",
+        "inclination": "Tilt the orbital plane relative to Earth's line of sight; transits occur only near 90 degrees (edge-on).",
+        "longitude": "Rotate the orbit's periapsis orientation relative to Earth's line of sight, changing the planet's speed and distance during transit.",
+        "noise": "Adjust the random flux scatter added to the simulated light-curve measurements on a logarithmic scale."
       }
     }
   },

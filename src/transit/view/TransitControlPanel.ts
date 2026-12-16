@@ -57,6 +57,7 @@ export class TransitControlPanel extends ExtrasolarPlanetsPanel {
     }));
     const presetComboBox = new ComboBox(model.presetProperty, presetItems, listParent, {
       accessibleName: a11yStrings.controls.presetStringProperty,
+      accessibleHelpText: a11yStrings.helpText.presetStringProperty,
       xMargin: 8,
       listPosition: "below",
     });
@@ -71,41 +72,67 @@ export class TransitControlPanel extends ExtrasolarPlanetsPanel {
       controls.planetRadiusStringProperty,
       model.planetRadiusProperty,
       TRANSIT_PLANET_RADIUS_RANGE,
-      { unitsProperty: units.rJupiterStringProperty, logarithmic: true, significantFigures: 3 },
+      {
+        unitsProperty: units.rJupiterStringProperty,
+        logarithmic: true,
+        significantFigures: 3,
+        accessibleHelpText: a11yStrings.helpText.planetRadiusStringProperty,
+      },
     );
     const starMassControl = createNumberControl(
       controls.starMassStringProperty,
       model.starMassProperty,
       TRANSIT_STAR_MASS_RANGE,
-      { unitsProperty: units.mSunStringProperty, decimalPlaces: 2, delta: 0.01 },
+      {
+        unitsProperty: units.mSunStringProperty,
+        decimalPlaces: 2,
+        delta: 0.01,
+        accessibleHelpText: a11yStrings.helpText.starMassStringProperty,
+      },
     );
     const semimajorAxisControl = createNumberControl(
       controls.semimajorAxisStringProperty,
       model.semimajorAxisProperty,
       TRANSIT_SEMIMAJOR_AXIS_RANGE,
-      { unitsProperty: units.auStringProperty, logarithmic: true, significantFigures: 3 },
+      {
+        unitsProperty: units.auStringProperty,
+        logarithmic: true,
+        significantFigures: 3,
+        accessibleHelpText: a11yStrings.helpText.semimajorAxisStringProperty,
+      },
     );
     const eccentricityControl = createNumberControl(
       controls.eccentricityStringProperty,
       model.eccentricityProperty,
       TRANSIT_ECCENTRICITY_RANGE,
-      { decimalPlaces: 3, delta: 0.005 },
+      { decimalPlaces: 3, delta: 0.005, accessibleHelpText: a11yStrings.helpText.eccentricityStringProperty },
     );
     const inclinationControl = createNumberControl(
       controls.inclinationStringProperty,
       model.inclinationProperty,
       TRANSIT_INCLINATION_RANGE,
-      { unitsProperty: units.degreesStringProperty, decimalPlaces: 1, delta: 0.1 },
+      {
+        unitsProperty: units.degreesStringProperty,
+        decimalPlaces: 1,
+        delta: 0.1,
+        accessibleHelpText: a11yStrings.helpText.inclinationStringProperty,
+      },
     );
     const longitudeControl = createNumberControl(
       controls.longitudeStringProperty,
       model.longitudeProperty,
       TRANSIT_LONGITUDE_RANGE,
-      { unitsProperty: units.degreesStringProperty, decimalPlaces: 0, delta: 1 },
+      {
+        unitsProperty: units.degreesStringProperty,
+        decimalPlaces: 0,
+        delta: 1,
+        accessibleHelpText: a11yStrings.helpText.longitudeStringProperty,
+      },
     );
     const noiseControl = createNumberControl(controls.noiseStringProperty, model.noiseProperty, TRANSIT_NOISE_RANGE, {
       logarithmic: true,
       significantFigures: 2,
+      accessibleHelpText: a11yStrings.helpText.noiseStringProperty,
     });
     const numberControl = createNumberControl(
       controls.numberOfMeasurementsStringProperty,
