@@ -8,13 +8,9 @@
     "mJupiter": "M<sub>Jup</sub>",
     "mSun": "M<sub>Sun</sub>",
     "rJupiter": "R<sub>Jup</sub>",
-    "rSun": "R<sub>Sun</sub>",
     "au": "UA",
     "degrees": "°",
     "metersPerSecond": "m/s",
-    "days": "jours",
-    "hours": "heures",
-    "kelvin": "K",
     "valueUnitsPattern": "{{value}} {{units}}"
   },
   "radialVelocity": {
@@ -45,9 +41,7 @@
       "starTypePattern": "(une étoile de la séquence principale de cette masse aurait un type spectral {{type}}, une température de {{temperature}} K et un rayon de {{radius}} R<sub>Sun</sub>)"
     },
     "chart": {
-      "title": "Courbe de vitesse radiale",
-      "xAxisLabel": "Phase",
-      "yAxisLabel": "Vitesse (m/s)"
+      "title": "Courbe de vitesse radiale"
     },
     "viewTitles": {
       "orbitView": "Vue de l'orbite",
@@ -83,14 +77,11 @@
       "systemPeriodPattern": "Période du système : {{value}} jours",
       "eclipseDepthPattern": "Profondeur de l'éclipse : {{value}}",
       "eclipseDurationPattern": "Durée de l'éclipse : {{value}} heures",
-      "noEclipse": "Pas d'éclipse (la planète ne transite pas)",
       "starTypePattern": "(une étoile de la séquence principale de cette masse aurait un type spectral {{type}}, une température de {{temperature}} K et un rayon de {{radius}} R<sub>Sun</sub>)",
       "eclipseDurationNone": "Durée de l'éclipse : —"
     },
     "chart": {
-      "title": "Courbe de lumière",
-      "xAxisLabel": "Phase",
-      "yAxisLabel": "Flux normalisé"
+      "title": "Courbe de lumière"
     },
     "viewTitles": {
       "transitView": "Vue du transit"

@@ -8,13 +8,9 @@
     "mJupiter": "M<sub>Jup</sub>",
     "mSun": "M<sub>Sun</sub>",
     "rJupiter": "R<sub>Jup</sub>",
-    "rSun": "R<sub>Sun</sub>",
     "au": "AU",
     "degrees": "°",
     "metersPerSecond": "m/s",
-    "days": "days",
-    "hours": "hours",
-    "kelvin": "K",
     "valueUnitsPattern": "{{value}} {{units}}"
   },
   "radialVelocity": {
@@ -45,9 +41,7 @@
       "starTypePattern": "(a main sequence star of this mass would have spectral type {{type}}, temperature {{temperature}} K, and radius {{radius}} R<sub>Sun</sub>)"
     },
     "chart": {
-      "title": "Radial Velocity Curve",
-      "xAxisLabel": "Phase",
-      "yAxisLabel": "Velocity (m/s)"
+      "title": "Radial Velocity Curve"
     },
     "viewTitles": {
       "orbitView": "Orbit View",
@@ -83,14 +77,11 @@
       "systemPeriodPattern": "System period: {{value}} days",
       "eclipseDepthPattern": "Eclipse depth: {{value}}",
       "eclipseDurationPattern": "Eclipse duration: {{value}} hours",
-      "noEclipse": "No eclipse (planet does not transit)",
       "starTypePattern": "(a main sequence star of this mass would have spectral type {{type}}, temperature {{temperature}} K, and radius {{radius}} R<sub>Sun</sub>)",
       "eclipseDurationNone": "Eclipse duration: —"
     },
     "chart": {
-      "title": "Light Curve",
-      "xAxisLabel": "Phase",
-      "yAxisLabel": "Normalized Flux"
+      "title": "Light Curve"
     },
     "viewTitles": {
       "transitView": "Transit View"
