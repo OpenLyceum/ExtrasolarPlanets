@@ -42,11 +42,13 @@ src/common/
   Projection3D.ts                        RV 3-D view math only
   ExtrasolarPlanetsPanel.ts
   ExtrasolarPlanetsButtonOptions.ts      flat button bundles
-  view/chartUtils.ts, createNumberControl.ts, StarPropertiesNode.ts
+  ExtrasolarPlanetsScreenIcons.ts
+  view/chartUtils.ts, createNumberControl.ts, formatSignificant.ts, presetName.ts, StarPropertiesNode.ts
 
 src/preferences/
   ExtrasolarPlanetsPreferencesModel.ts   empty scaffold
   ExtrasolarPlanetsPreferencesNode.ts
+  extrasolarPlanetsQueryParameters.ts
 ```
 
 **Layout** (1024×618): top row — square viz (sized to chart height) + gap + chart (`CHART_VIEW_WIDTH`×`CHART_VIEW_HEIGHT`); bottom full-width `ExtrasolarPlanetsPanel` control strip; `TimeControlNode` under viz; `ResetAllButton` bottom-right.
@@ -106,7 +108,8 @@ Constants/presets: `RADIAL_VELOCITY_PRESETS` (7), `TRANSIT_PRESETS` (11); separa
 
 - `ExtrasolarPlanetsPanel` — pre-themed panel.
 - `ExtrasolarPlanetsButtonOptions` — Reset, TimeControl, NumberControl flat bundles.
-- `createNumberControl`, `chartUtils`, `StarPropertiesNode`.
+- `createNumberControl`, `formatSignificant`, `presetName`, `StarPropertiesNode`.
+- `chartUtils` — bamboo chart scaling and tick helpers: `niceStep` treats non-finite or non-positive spans as `1`, `decimalPlacesForStep` guards non-finite steps, `formatTickValue` renders non-finite values as an em dash (`"—"`) and normalizes `-0` to `0`, and `applyChartRescale` widens tick spacing before expanding range (or narrows range before tightening spacing) to avoid tick-label blowups.
 
 ## Disposal
 
@@ -125,11 +128,17 @@ npm test   # vitest run, --expose-gc for memory-leak suite
 | `StarProperties.test.ts` | Sun, M-dwarf, spectral table |
 | `RandomUtils.test.ts` | polarGaussian statistics |
 | `Projection3D.test.ts` | Rotations, orbitalPlanePosition |
-| `Presets.test.ts` | Preset + reset on both models |
+| `Presets.test.ts` | Preset + reset on both models; `isApplyingPreset` |
 | `TimeModel.test.ts` | play/pause/reset |
+| `manual-stepping.test.ts` | Paused step-forward button advances and wraps phase on both screens |
+| `chartUtils.test.ts` | Chart y-range (±kσ noise margin) and non-finite tick guards |
+| `formatSignificant.test.ts` | Significant-figure readouts |
+| `createNumberControl.test.ts` | Logarithmic proxy, rounding, range ends, unrounded presets |
+| `TransitVisualizationNode.test.ts` | Planet depth ordering at transit vs superior conjunction |
+| `OrbitViewsNode.test.ts` | Ellipse reuse across phase steps; hidden views redrawn only when shown |
 | `memory-leak.test.ts` | `TimeModel` dispose + GC |
 
-Not tested: full derived curves end-to-end, view nodes, chart scaling.
+Not tested in unit tests: full derived curves end-to-end and full ScreenView layout (exercised by `tests/fuzz/fuzz.spec.ts`).
 
 ## Multi-screen
 
