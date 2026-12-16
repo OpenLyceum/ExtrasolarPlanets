@@ -8,7 +8,7 @@
     "mJupiter": "M<sub>Jup</sub>",
     "mSun": "M<sub>Sun</sub>",
     "rJupiter": "R<sub>Jup</sub>",
-    "au": "AU",
+    "au": "UA",
     "degrees": "°",
     "metersPerSecond": "m/s",
     "valueUnitsPattern": "{{value}} {{units}}"
