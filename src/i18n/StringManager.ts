@@ -105,7 +105,7 @@ export class StringManager {
   }
 
   /** Shared unit-label StringProperties (e.g. AU, °, m/s) for value patterns. */
-  public getUnits() {
+  public getUnitStrings() {
     return stringProperties.units;
   }
 
@@ -122,6 +122,11 @@ export class StringManager {
   /** Transit screen control labels + readout patterns. */
   public getTransitStrings() {
     return stringProperties.transit;
+  }
+
+  /** Accessibility strings for every screen, one group per screen key. */
+  public getA11yStrings() {
+    return stringProperties.a11y;
   }
 
   /**
