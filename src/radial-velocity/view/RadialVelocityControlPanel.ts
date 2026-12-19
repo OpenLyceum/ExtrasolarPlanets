@@ -38,7 +38,7 @@ export class RadialVelocityControlPanel extends ExtrasolarPlanetsPanel {
 
   public constructor(model: RadialVelocityModel, listParent: Node) {
     const strings = StringManager.getInstance().getRadialVelocityStrings();
-    const units = StringManager.getInstance().getUnits();
+    const units = StringManager.getInstance().getUnitStrings();
     const controls = strings.controls;
     const a11yStrings = StringManager.getInstance().getRadialVelocityA11yStrings();
 

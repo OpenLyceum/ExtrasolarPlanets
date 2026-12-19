@@ -41,7 +41,7 @@ export class TransitControlPanel extends ExtrasolarPlanetsPanel {
 
   public constructor(model: TransitModel, listParent: Node) {
     const strings = StringManager.getInstance().getTransitStrings();
-    const units = StringManager.getInstance().getUnits();
+    const units = StringManager.getInstance().getUnitStrings();
     const controls = strings.controls;
     const a11yStrings = StringManager.getInstance().getTransitA11yStrings();
 

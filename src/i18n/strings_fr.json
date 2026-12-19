@@ -87,6 +87,9 @@
       "transitView": "Vue du transit"
     }
   },
+  "presets": {
+    "optionPattern": "{{number}}. Option {{letter}}"
+  },
   "a11y": {
     "radialVelocity": {
       "screenSummary": {
@@ -146,8 +149,5 @@
   },
   "preferences": {
     "title": "Simulation"
-  },
-  "presets": {
-    "optionPattern": "{{number}}. Option {{letter}}"
   }
 }

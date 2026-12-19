@@ -115,7 +115,7 @@ export function createNumberControl(
   // for NumberDisplay to fill, so a locale can reorder or respace value and unit.
   const valuePattern = options.unitsProperty
     ? new DerivedProperty(
-        [options.unitsProperty, StringManager.getInstance().getUnits().valueUnitsPatternStringProperty],
+        [options.unitsProperty, StringManager.getInstance().getUnitStrings().valueUnitsPatternStringProperty],
         (units, pattern) => StringUtils.fillIn(pattern, { units: units }), // {{value}} is left for NumberDisplay
       )
     : undefined;
