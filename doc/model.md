@@ -1,8 +1,7 @@
-# Model - Extrasolar Planets
+# Extrasolar Planets — Model
 
-This document describes the model (the underlying physics, math, and behavior) for the simulation,
-in terms appropriate for an educator. It is the companion to
-[implementation-notes.md](./implementation-notes.md), which targets developers.
+The physics behind the two screens, for educators. Code structure and design rationale:
+[implementation-notes.md](./implementation-notes.md).
 
 ## Overview
 
@@ -48,11 +47,15 @@ localized. Presets set orbital parameters only — not noise, measurement count,
 | RV semi-amplitude | K | m/s | derived |
 | Systemic RV offset | v₀ | m/s | derived: *K·e·cos ω* |
 | Normalized flux (Transit) | F | — (1 = out of transit) | ≤ 1 |
-| Measurement noise σ | — | m/s (RV); dimensionless flux (Transit) | slider-controlled |
+| Measurement noise σ | — | m/s (RV); dimensionless flux (Transit) | RV 1–100 (default 15); Transit 0.00001–0.2 (default 0.1) |
+| Number of measurements | — | — | RV 10–300 (default 150); Transit 5–250 (default 50) |
 | Orbital phase | φ | 0–1 (from periapsis) | animated; no phase slider in UI |
 | Animation speed | — | phase per frame (scaled by dt) | 0.00001–0.001 |
 
-Internal calculations use SI (m, kg, s); UI masses and distances use solar / Jupiter / AU units.
+Defaults are the Option A preset: M★ = 1 M☉, Mp = 1 MJup, Rp = 1 RJup, a = 1 AU, e = 0, i = 90°,
+ω = 0°. Planet mass, semimajor axis, planet radius, noise and the RV measurement count use
+logarithmic sliders, as in Flash. Internal calculations use SI (m, kg, s); UI masses and distances
+use solar / Jupiter / AU units.
 
 ## Governing equations
 
@@ -80,7 +83,8 @@ v₀ = K · e · cos ω
 v(ν) = K · cos(ω + ν) + v₀
 ```
 
-The theoretical curve is sampled at 201 phases over φ ∈ [0, 1].
+The theoretical curve is sampled at 201 phases over φ ∈ [0, 1]. The Orbit Views show the star on
+the opposite side of the barycentre from the planet, displaced by the same mass ratio Mp/M★.
 
 ### Transit light curve
 
@@ -103,7 +107,8 @@ the phase keeps its relative position in it (mid-transit stays mid-transit), mir
 
 ### Host star
 
-Main-sequence (class V) properties derive from stellar mass alone: luminosity (broken power law),
+Main-sequence (class V) properties derive from stellar mass alone: luminosity (broken power law,
+L = 0.2322 M^2.26 below 0.43 M☉ and L = M^3.99 above, solar units),
 temperature (piecewise fit in log *L*), radius (Stefan–Boltzmann), spectral type (temperature table) —
 matching the NAAP Flash chain.
 
@@ -120,7 +125,8 @@ measurements draw uniform random **phase inside the displayed transit window**. 
 - Host star is always **main-sequence**; evolution is not modeled.
 - Transit: no limb darkening; planet *T* = 500 K fixed.
 - Inclination 0° is face-on (no RV signal / no transit); 90° is edge-on.
-- **Flash-faithful constants**: *G* = 6.673×10⁻¹¹; separate Jupiter-mass conversion per screen; RV *a₁*
+- **Flash-faithful constants**: *G* = 6.673×10⁻¹¹ (not CODATA); separate Jupiter-mass conversion per
+  screen (1.899×10²⁷ kg on Radial Velocity, 1.8987×10²⁷ kg on Transit); RV *a₁*
   uses *Mp/M★* ratio as above (not full barycenter reduced mass).
 - Kepler solver tolerance is tighter than Flash (1×10⁻⁸ vs 1×10⁻³), same algorithm.
 - Changing a slider does **not** deselect the preset combo (PhET-style). Reset All restores all
@@ -128,6 +134,10 @@ measurements draw uniform random **phase inside the displayed transit window**. 
 
 ## References
 
-- NAAP *Extrasolar Planets* lab (student guide and modeling pages under `../Baseline/Astronomy/astroUNL/naap/`).
+- NAAP *Extrasolar Planets* lab, University of Nebraska–Lincoln Astronomy Education group (student
+  guide and background pages under `../Baseline/Astronomy/astroUNL/naap/esp/`).
 - Original Flash simulators: *Radial Velocity Simulator* (`radialVelocitySimulator012`) and
-  *Transit Simulator* (`transitSimulator017`).
+  *Transit Simulator* (`transitSimulator017`); compiled SWFs in
+  `../Baseline/Astronomy/astroUNL/naap/esp/animations/`.
+- Preset parameters for the named planets (HD 68988 b, HD 209458 b, OGLE-TR-113 b, TrES-1, …) are
+  transcribed from the Flash presets, not from a current catalog.

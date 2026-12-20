@@ -1,61 +1,28 @@
-# Implementation Notes - Extrasolar Planets
+# Extrasolar Planets — Implementation Notes
 
 Developer-facing notes on the architecture. Educator-facing physics are in [model.md](./model.md).
 
-## Architecture Overview
+## Architecture
 
 Two independent screens, each a standard `Screen<Model, ScreenView>` pairing. Screens share no model
-state; they share physics helpers, themed panels, and i18n/colors.
+state (no root model; slider values do not carry between screens); they share physics helpers,
+themed panels, strings and colors.
 
 ```
-src/main.ts                          Sim + PreferencesModel + screen registration
-src/ExtrasolarPlanetsConstants.ts    SI physics, slider ranges, presets
-src/ExtrasolarPlanetsColors.ts       ProfileColorProperty (default + projector)
-src/ExtrasolarPlanetsNamespace.ts
-
-src/radial-velocity/
-  RadialVelocityScreen.ts
-  model/RadialVelocityModel.ts
-  view/RadialVelocityScreenView.ts       layout coordinator
-  view/RadialVelocityChartNode.ts
-  view/OrbitViewsNode.ts                 1 or 4 perspectives via Projection3D
-  view/RadialVelocityControlPanel.ts
-  view/RadialVelocityScreenSummaryContent.ts
-  view/RadialVelocityKeyboardHelpContent.ts
-
-src/transit/
-  TransitScreen.ts
-  model/TransitModel.ts
-  model/EclipseGeometry.ts               pure transit physics (Flash Lightcurve port)
-  view/TransitScreenView.ts
-  view/TransitChartNode.ts
-  view/TransitVisualizationNode.ts
-  view/TransitControlPanel.ts
-  view/TransitScreenSummaryContent.ts
-  view/TransitKeyboardHelpContent.ts
-
-src/common/
-  OrbitalMechanics.ts                    Kepler + RV helpers (unit-tested)
-  StarProperties.ts                      mass → L, T, R, spectral type (unit-tested)
-  TimeModel.ts                           play/pause + elapsed time (composed)
-  RandomUtils.ts                         Marsaglia-polar Gaussian
-  Projection3D.ts                        RV 3-D view math only
-  ExtrasolarPlanetsPanel.ts
-  ExtrasolarPlanetsButtonOptions.ts      flat button bundles
-  ExtrasolarPlanetsScreenIcons.ts
-  view/chartUtils.ts, createNumberControl.ts, formatSignificant.ts, presetName.ts, StarPropertiesNode.ts
-
-src/preferences/
-  ExtrasolarPlanetsPreferencesModel.ts   empty scaffold
-  ExtrasolarPlanetsPreferencesNode.ts
-  extrasolarPlanetsQueryParameters.ts
+src/ExtrasolarPlanetsConstants.ts   Flash physics constants, slider ranges/defaults, both preset tables
+src/common/                         pure physics (no SceneryStack imports except TimeModel):
+                                    OrbitalMechanics, StarProperties, RandomUtils, Projection3D, TimeModel
+src/common/view/                    chartUtils, createNumberControl, formatSignificant, presetName,
+                                    StarPropertiesNode
+src/radial-velocity/                RadialVelocityModel; view: chart, OrbitViewsNode, control panel
+src/transit/                        TransitModel + EclipseGeometry (pure Flash Lightcurve port);
+                                    view: chart, TransitVisualizationNode, control panel
+src/preferences/                    empty scaffold (no sim-specific preferences or query parameters)
 ```
 
-**Layout** (1024×618): top row — square viz (sized to chart height) + gap + chart (`CHART_VIEW_WIDTH`×`CHART_VIEW_HEIGHT`); bottom full-width `ExtrasolarPlanetsPanel` control strip; `TimeControlNode` under viz; `ResetAllButton` bottom-right.
-
-Data flows Model → View via AXON `Property` / `DerivedProperty` / `Multilink`. Models implement `TModel`; no view imports in model code.
-
-## Model components
+**Layout** (1024×618): top row is a square visualization (sized to the chart height), then the
+chart (`CHART_VIEW_WIDTH` × `CHART_VIEW_HEIGHT`, 420 × 230); a full-width `ExtrasolarPlanetsPanel`
+control strip below; `TimeControlNode` under the visualization; Reset All bottom-right.
 
 ### RadialVelocityModel
 
@@ -68,78 +35,94 @@ Data flows Model → View via AXON `Property` / `DerivedProperty` / `Multilink`.
 | Preset | `presetProperty` → `applyPreset()` |
 | Derived | `starPropertiesProperty`, `periodSecondsProperty`, `periodDaysProperty`, `amplitudeProperty`, `centerVelocityProperty`, `theoreticalCurveProperty`, `measurementsProperty` |
 
-`step(dt)`: `timer.step(dt)`; if playing, `phase += animationSpeed × dt × 60`, wrap mod 1.
+`step(dt)`: `timer.step(dt)`; if playing, `phase += animationSpeed × dt × 60`, wrapped mod 1 (the
+speed is in phase per 60 Hz Flash frame).
 
-RV amplitude uses Flash approximation `a₁ = (Mp/M★)·a` in `amplitudeProperty` (see comment ~line 160).
+### TransitModel and EclipseGeometry
 
-### TransitModel + EclipseGeometry
-
-Same orbital/measurement pattern plus `planetRadiusProperty`. Assembles `TransitSystem`; derived:
-`eclipseIntervalProperty`, `eclipseDepthProperty`, `eclipseDurationHoursProperty`, `fluxCurveProperty`,
-`measurementsProperty`.
+Same orbital/measurement pattern plus `planetRadiusProperty`. Assembles a `TransitSystem`; derived:
+`eclipseIntervalProperty`, `eclipseDepthProperty`, `eclipseDurationHoursProperty`,
+`chartPhaseWindowProperty`, `fluxCurveProperty`, `measurementsProperty`.
 
 Key `EclipseGeometry` exports: `blackbodyVisualFactor`, `circleCircleOverlapArea`,
-`normalizedFluxAtPhase`, `findEclipseInterval`, `eclipseDepth`, `transitPhaseWindow`.
+`normalizedFluxAtPhase`, `findEclipseInterval`, `eclipseDepth`, `transitPhaseWindow`. Window bounds
+are unwrapped (`min` may be negative, `max` may exceed 1); `unwrapPhaseIntoWindow` maps the orbital
+phase into them. When the window moves, a `lazyLink` on `chartPhaseWindowProperty` keeps the phase
+at the same relative position in it.
 
-### Shared pure modules
-
-- **`OrbitalMechanics.ts`**: `keplerPeriodSeconds`, anomaly conversions, `radialVelocityAmplitude`, `centerVelocity`, `radialVelocityAtTrueAnomaly`.
-- **`StarProperties.ts`**: `deriveStarProperties`, `luminosityFromMass`, `spectralTypeFromTemp`.
-- **`RandomUtils.ts`**: `polarGaussian(mean, stdDev, nextDouble?)` — production `dotRandom`; tests inject sequences.
-
-Constants/presets: `RADIAL_VELOCITY_PRESETS` (7), `TRANSIT_PRESETS` (11); separate `RV_M_JUP_KG` vs `TRANSIT_M_JUP_KG`.
+Presets: `RADIAL_VELOCITY_PRESETS` (7) and `TRANSIT_PRESETS` (11), in `ExtrasolarPlanetsConstants.ts`.
 
 ## Key design decisions
 
-1. **Flash fidelity over textbook physics** for RV *a₁* and orbit-view mass ratio — document before "fixing."
-2. **Measurements via `Multilink` + mutable `Property`**, not `DerivedProperty`, so scatter is stable until inputs change.
-3. **Preset `lazyLink`** on construction; slider edits do not sync combo backward.
-4. **`longitudeProperty` = ω** — NAAP/Flash naming preserved in UI strings.
-5. **Pure physics in `common/` and `EclipseGeometry.ts`** — zero SceneryStack imports.
-6. **Independent screen models** — no shared root model.
-7. **Slider scales follow Flash.** Eight Flash sliders are `scalingMode = "logarithmic"` (checked
-   against the SWFs in `Baseline/Astronomy/astroUNL/naap/esp/animations/`): RV planet mass,
+1. **Flash fidelity over textbook physics** for the RV *a₁* = (Mp/M★)·a and the orbit-view mass
+   ratio, *G* = 6.673×10⁻¹¹, and the two Jupiter masses (`RV_M_JUP_KG` vs `TRANSIT_M_JUP_KG`). Do not
+   "fix" or unify them without deciding to depart from the port.
+2. **Measurements via `Multilink` + mutable `Property`**, not `DerivedProperty`, so the random scatter
+   stays put until a physics input, the noise or the count changes (a `DerivedProperty` would redraw
+   on every recomputation).
+3. **Preset `lazyLink`** on construction, so applying Option A at start-up is a no-op; slider edits
+   do not sync the combo box backwards.
+4. **`longitudeProperty` = ω**: NAAP/Flash naming kept in the UI ("Longitude").
+5. **Pure physics in `common/` and `EclipseGeometry.ts`**, with no SceneryStack imports, so it is
+   unit-tested directly; `polarGaussian(mean, stdDev, nextDouble?)` takes an injectable generator
+   (production passes `dotRandom`).
+6. **Slider scales follow Flash.** Eight Flash sliders are `scalingMode = "logarithmic"` (checked
+   against the SWFs in `../Baseline/Astronomy/astroUNL/naap/esp/animations/`): RV planet mass,
    semimajor axis, noise and measurement count; Transit planet mass, planet radius, semimajor axis
    and noise. `createNumberControl({ logarithmic: true })` drives a log₁₀ proxy (snapping to
    0.01 decade) and rounds a dragged value to the readout's figures (`significantFigures`, the
    Flash "significant digits"); a preset's value is kept unrounded. The rest are linear.
+7. **Chart y-range leaves ±3σ** (`CHART_NOISE_MARGIN_SIGMAS`) so the scatter is not clipped; with
+   measurements hidden it uses `RV_NO_MEASUREMENTS_NOISE` (0) or the Flash
+   `TRANSIT_NO_MEASUREMENTS_NOISE` (10⁻⁵). The 3σ multiplier is a reconstruction, not read from
+   the SWF.
+8. **Tick helpers are defensive.** `chartUtils.niceStep` treats non-finite or non-positive spans
+   as 1, `formatTickValue` renders non-finite values as an em dash and normalizes −0, and
+   `applyChartRescale` widens tick spacing before expanding the range (or narrows the range before
+   tightening spacing) so extreme presets cannot produce thousands of tick labels.
+9. **Nothing is created at runtime.** Models, views and their `DerivedProperty` / `Multilink` links
+   live for the sim, so those classes have no `dispose()`; only `TimeModel.dispose()` exists.
 
-## Common components
+## Drawing conventions
 
-- `ExtrasolarPlanetsPanel` — pre-themed panel.
-- `ExtrasolarPlanetsButtonOptions` — Reset, TimeControl, NumberControl flat bundles.
-- `createNumberControl`, `formatSignificant`, `presetName`, `StarPropertiesNode`.
-- `chartUtils` — bamboo chart scaling and tick helpers: `niceStep` treats non-finite or non-positive spans as `1`, `decimalPlacesForStep` guards non-finite steps, `formatTickValue` renders non-finite values as an em dash (`"—"`) and normalizes `-0` to `0`, and `applyChartRescale` widens tick spacing before expanding range (or narrows range before tightening spacing) to avoid tick-label blowups.
+Earth is towards +z on both screens. The RV Side View (x, z) puts Earth at the top under a "To
+Earth" arrow, so a star moving down it is receding (positive RV). The transit view draws the planet
+over the star only when `planetInFront` (the same test the flux uses) is true; at superior
+conjunction it is behind the star. The Orbit Views node keeps its ellipses while the phase moves
+and redraws hidden views only when they are shown.
 
-## Disposal
+## Flash sources
 
-Both screens' models and views, including every `DerivedProperty`, `PatternStringProperty` and `Multilink` they create, are built once and live as long as the sim. Their links connect objects that are torn down together (never), so nothing is unlinked and those classes have no `dispose()`. `TimeModel.dispose()` exists and is covered by `tests/memory-leak.test.ts`. Anything created and removed at runtime would need cleanup; this sim has none.
+`npm run decompile` (`scripts/decompile-flash.ts`) runs JPEXS FFDec on the Flash sources under
+`../Baseline/Astronomy/flash-animations/` into the gitignored `NAAP/decompiled/`; `-- --setup`
+downloads FFDec (needs Java). Use it to check a ported constant or formula before changing it.
+
+## Accessibility
+
+Context responses (`a11y.*.responses`): choosing a preset announces its name with the period and
+*K* (RV) or the transit it gives (Transit); on the Transit screen a slider change that makes the
+transit start or stop announces it. A preset sets its parameters one at a time, so the Transit view
+skips the start/stop response while `TransitModel.isApplyingPreset` is true and describes only the
+final state.
 
 ## Testing
-
-```
-npm test   # vitest run, --expose-gc for memory-leak suite
-```
 
 | File | Covers |
 |---|---|
 | `OrbitalMechanics.test.ts` | Kepler period, anomalies, *K*, center velocity |
 | `EclipseGeometry.test.ts` | Overlap, HD 209458 b geometry |
-| `StarProperties.test.ts` | Sun, M-dwarf, spectral table |
-| `RandomUtils.test.ts` | polarGaussian statistics |
-| `Projection3D.test.ts` | Rotations, orbitalPlanePosition |
-| `Presets.test.ts` | Preset + reset on both models; `isApplyingPreset` |
-| `TimeModel.test.ts` | play/pause/reset |
-| `manual-stepping.test.ts` | Paused step-forward button advances and wraps phase on both screens |
+| `StarProperties.test.ts` | Sun, M dwarf, spectral table |
+| `RandomUtils.test.ts` | `polarGaussian` statistics |
+| `Projection3D.test.ts` | Rotations, `orbitalPlanePosition` |
+| `Presets.test.ts` | Preset + reset on both models; `isApplyingPreset`; depth current when the transit starts/stops |
+| `TimeModel.test.ts` | Play/pause/reset |
+| `manual-stepping.test.ts` | Paused step button advances one frame and wraps the orbit, both screens |
 | `chartUtils.test.ts` | Chart y-range (±kσ noise margin) and non-finite tick guards |
 | `formatSignificant.test.ts` | Significant-figure readouts |
 | `createNumberControl.test.ts` | Logarithmic proxy, rounding, range ends, unrounded presets |
-| `TransitVisualizationNode.test.ts` | Planet depth ordering at transit vs superior conjunction |
-| `OrbitViewsNode.test.ts` | Ellipse reuse across phase steps; hidden views redrawn only when shown |
+| `TransitVisualizationNode.test.ts` | Planet in front of the star at transit, behind it at superior conjunction |
+| `OrbitViewsNode.test.ts` | Ellipses kept while the phase moves; hidden views redrawn only when shown |
 | `memory-leak.test.ts` | `TimeModel` dispose + GC |
 
-Not tested in unit tests: full derived curves end-to-end and full ScreenView layout (exercised by `tests/fuzz/fuzz.spec.ts`).
-
-## Multi-screen
-
-Independent-state pattern — see [SceneryStackTemplate `doc/multi-screen.md`](https://github.com/OpenLyceum/SceneryStackTemplate/blob/main/doc/multi-screen.md).
+Full derived curves end-to-end and the ScreenView layout are exercised only by the fuzz test
+(`tests/fuzz/fuzz.spec.ts`).
