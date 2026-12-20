@@ -9,17 +9,7 @@
     }
   },
   "files": {
-    "includes": [
-      "**/*.ts",
-      "**/*.js",
-      "**/*.json",
-      "**/*.html",
-      "!dist",
-      "!node_modules",
-      "!.claude",
-      "!NAAP",
-      "!tools"
-    ]
+    "includes": ["**/*.ts", "**/*.js", "**/*.json", "**/*.html", "!dist", "!node_modules", "!.claude"]
   },
   "formatter": {
     "enabled": true,
