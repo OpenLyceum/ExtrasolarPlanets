@@ -4,7 +4,8 @@
  * Locks the preset-selection contract shared by both screens:
  *  - applying a preset sets only its parameter tuple (never noise/number/phase);
  *  - the initial model state matches Option A (preset #1);
- *  - reset() returns every parameter, including the selected preset, to Option A.
+ *  - reset() returns every parameter, including the selected preset, to Option A;
+ *  - a startup preset (?rvPreset / ?transitPreset) becomes what reset() returns to.
  *
  * The numeric ground truth comes straight from RADIAL_VELOCITY_PRESETS /
  * TRANSIT_PRESETS (themselves transcribed from the Flash DoAction_2.as tables),
@@ -20,6 +21,7 @@ import {
   TRANSIT_PRESETS,
   type TransitPreset,
 } from "../src/ExtrasolarPlanetsConstants.js";
+import extrasolarPlanetsQueryParameters from "../src/preferences/extrasolarPlanetsQueryParameters.js";
 import { RadialVelocityModel } from "../src/radial-velocity/model/RadialVelocityModel.js";
 import { TransitModel } from "../src/transit/model/TransitModel.js";
 
@@ -133,5 +135,39 @@ describe("TransitModel preset application", () => {
     expect(depths[0]).toEqual([false, 0]);
     expect(depths.at(-1)?.[0]).toBe(true);
     expect(depths.at(-1)?.[1]).toBeGreaterThan(0.01);
+  });
+});
+
+describe("startup preset (?rvPreset / ?transitPreset)", () => {
+  it("defaults both query parameters to preset #1", () => {
+    expect(extrasolarPlanetsQueryParameters.rvPreset).toBe(1);
+    expect(extrasolarPlanetsQueryParameters.transitPreset).toBe(1);
+  });
+
+  it("starts the Radial Velocity model on the given preset and resets back to it", () => {
+    const hd = rvPreset(4); // HD 68988 b
+    const model = new RadialVelocityModel(hd);
+    expect(model.presetProperty.value).toBe(hd);
+    expect(model.planetMassProperty.value).toBe(hd.planetMass);
+
+    model.presetProperty.value = RADIAL_VELOCITY_DEFAULT_PRESET;
+    model.eccentricityProperty.value = 0.7;
+    model.reset();
+    expect(model.presetProperty.value).toBe(hd);
+    expect(model.eccentricityProperty.value).toBe(hd.eccentricity);
+    expect(model.longitudeProperty.value).toBe(hd.longitude);
+  });
+
+  it("starts the Transit model on the given preset and resets back to it", () => {
+    const hd = tPreset(5); // HD 209458 b
+    const model = new TransitModel(hd);
+    expect(model.presetProperty.value).toBe(hd);
+    expect(model.planetRadiusProperty.value).toBe(hd.planetRadius);
+
+    model.presetProperty.value = TRANSIT_DEFAULT_PRESET;
+    model.reset();
+    expect(model.presetProperty.value).toBe(hd);
+    expect(model.planetRadiusProperty.value).toBe(hd.planetRadius);
+    expect(model.semimajorAxisProperty.value).toBe(hd.separation);
   });
 });

@@ -17,7 +17,7 @@ src/common/view/                    chartUtils, createNumberControl, formatSigni
 src/radial-velocity/                RadialVelocityModel; view: chart, OrbitViewsNode, control panel
 src/transit/                        TransitModel + EclipseGeometry (pure Flash Lightcurve port);
                                     view: chart, TransitVisualizationNode, control panel
-src/preferences/                    empty scaffold (no sim-specific preferences or query parameters)
+src/preferences/                    startup query parameters (rvPreset, transitPreset); no Preferences controls
 ```
 
 **Layout** (1024×618): top row is a square visualization (sized to the chart height), then the
@@ -83,6 +83,21 @@ Presets: `RADIAL_VELOCITY_PRESETS` (7) and `TRANSIT_PRESETS` (11), in `Extrasola
 9. **Nothing is created at runtime.** Models, views and their `DerivedProperty` / `Multilink` links
    live for the sim, so those classes have no `dispose()`; only `TimeModel.dispose()` exists.
 
+## Query parameters
+
+Both are startup-only, declared in `src/preferences/extrasolarPlanetsQueryParameters.ts`, and have
+no Preferences control because each screen already has a preset combo box.
+
+| Parameter | Type | Default | Effect |
+|---|---|---|---|
+| `rvPreset` | integer 1–7 | 1 | Radial Velocity starts on that preset (its number in the combo box). |
+| `transitPreset` | integer 1–11 | 1 | Transit starts on that preset, e.g. `6` = HD 209458 b. |
+
+Each `*Screen.ts` looks the number up in `RADIAL_VELOCITY_PRESETS` / `TRANSIT_PRESETS` and passes
+the preset to the model constructor. The model applies it and then makes it the initial value of
+`presetProperty` and of the preset's parameter Properties, so Reset All returns to the linked
+preset, not to Option A. Out-of-range values warn and fall back to 1.
+
 ## Drawing conventions
 
 Earth is towards +z on both screens. The RV Side View (x, z) puts Earth at the top under a "To
@@ -114,7 +129,7 @@ final state.
 | `StarProperties.test.ts` | Sun, M dwarf, spectral table |
 | `RandomUtils.test.ts` | `polarGaussian` statistics |
 | `Projection3D.test.ts` | Rotations, `orbitalPlanePosition` |
-| `Presets.test.ts` | Preset + reset on both models; `isApplyingPreset`; depth current when the transit starts/stops |
+| `Presets.test.ts` | Preset + reset on both models; startup preset and reset back to it; `isApplyingPreset`; depth current when the transit starts/stops |
 | `TimeModel.test.ts` | Play/pause/reset |
 | `manual-stepping.test.ts` | Paused step button advances one frame and wraps the orbit, both screens |
 | `chartUtils.test.ts` | Chart y-range (±kσ noise margin) and non-finite tick guards |

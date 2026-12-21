@@ -22,7 +22,7 @@ Shared code uses the `ExtrasolarPlanets` prefix; per-screen code uses `RadialVel
 | Animation | `src/common/TimeModel.ts` (composed into both screen models) |
 | Colors / constants | `src/ExtrasolarPlanetsConstants.ts`, `src/ExtrasolarPlanetsColors.ts` |
 | Strings | `src/i18n/StringManager.ts` |
-| Preferences | `src/preferences/` (empty scaffold) |
+| Query parameters | `src/preferences/extrasolarPlanetsQueryParameters.ts`: `rvPreset`, `transitPreset` (startup-only; no Preferences controls) |
 | Entry | `src/main.ts` |
 
 ## Model
@@ -40,6 +40,7 @@ Two **independent** screen models — slider values do not carry between screens
 - UI label **"Longitude"** is argument of periapsis **ω** (Flash naming).
 - Simulated measurements are regenerated via `Multilink` + mutable `Property`, not `DerivedProperty`, so scatter stays stable until inputs change.
 - Preset names are English proper nouns and are **not localized**; presets set orbital parameters only (not noise, measurement count, animation speed, or phase).
+- `?rvPreset=N` / `?transitPreset=N` (1-based combo-box index) pick the starting preset. The model constructor takes the preset and re-bases the initial values on it, so Reset All returns there rather than to Option A.
 
 ## Accessibility
 
@@ -66,7 +67,7 @@ Context responses (`a11y.*.responses`): choosing a preset announces its name wit
 | `StarProperties.test.ts` | Sun, M-dwarf, spectral table |
 | `RandomUtils.test.ts` | `polarGaussian` statistics |
 | `Projection3D.test.ts` | Rotations, `orbitalPlanePosition` |
-| `Presets.test.ts` | Preset + reset on both models; `isApplyingPreset`; depth current when the transit starts/stops |
+| `Presets.test.ts` | Preset + reset on both models; startup preset and reset back to it; `isApplyingPreset`; depth current when the transit starts/stops |
 | `TimeModel.test.ts` | Play/pause/reset |
 | `manual-stepping.test.ts` | Paused step button advances one frame and wraps the orbit, both screens |
 | `chartUtils.test.ts` | Chart y-range, including the ±kσ noise margin |

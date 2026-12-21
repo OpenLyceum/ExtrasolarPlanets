@@ -131,7 +131,10 @@ export class RadialVelocityModel implements TModel {
    */
   public readonly measurementsProperty: Property<Vector2[]>;
 
-  public constructor() {
+  /**
+   * @param initialPreset - the preset the screen starts on and Reset All returns to
+   */
+  public constructor(initialPreset: RadialVelocityPreset = RADIAL_VELOCITY_DEFAULT_PRESET) {
     this.starPropertiesProperty = new DerivedProperty([this.starMassProperty], (starMass) =>
       deriveStarProperties(starMass),
     );
@@ -203,6 +206,19 @@ export class RadialVelocityModel implements TModel {
     // lazyLink (not link) so applying the initial Option A on construction is a
     // no-op — its tuple already matches the NumberProperty defaults.
     this.presetProperty.lazyLink((preset) => this.applyPreset(preset));
+
+    this.presetProperty.value = initialPreset;
+    this.presetProperty.setInitialValue(initialPreset);
+    for (const property of [
+      this.starMassProperty,
+      this.planetMassProperty,
+      this.eccentricityProperty,
+      this.semimajorAxisProperty,
+      this.inclinationProperty,
+      this.longitudeProperty,
+    ]) {
+      property.setInitialValue(property.value);
+    }
   }
 
   /**

@@ -11,6 +11,8 @@ import { Screen } from "scenerystack/sim";
 import type { Tandem } from "scenerystack/tandem";
 import { createTransitIcon } from "../common/ExtrasolarPlanetsScreenIcons.js";
 import ExtrasolarPlanetsColors from "../ExtrasolarPlanetsColors.js";
+import { TRANSIT_DEFAULT_PRESET, TRANSIT_PRESETS } from "../ExtrasolarPlanetsConstants.js";
+import extrasolarPlanetsQueryParameters from "../preferences/extrasolarPlanetsQueryParameters.js";
 import { TransitModel } from "./model/TransitModel.js";
 import { TransitKeyboardHelpContent } from "./view/TransitKeyboardHelpContent.js";
 import { TransitScreenView } from "./view/TransitScreenView.js";
@@ -22,7 +24,8 @@ export class TransitScreen extends Screen<TransitModel, TransitScreenView> {
   public constructor(options: TransitScreenOptions) {
     super(
       // Model factory — called once when the screen is first shown
-      () => new TransitModel(),
+      () =>
+        new TransitModel(TRANSIT_PRESETS[extrasolarPlanetsQueryParameters.transitPreset - 1] ?? TRANSIT_DEFAULT_PRESET),
       // View factory — receives the model instance
       (model) =>
         new TransitScreenView(model, {

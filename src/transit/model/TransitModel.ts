@@ -155,7 +155,10 @@ export class TransitModel implements TModel {
   /** True while applyPreset() sets its parameters one at a time. */
   private applyingPreset = false;
 
-  public constructor() {
+  /**
+   * @param initialPreset - the preset the screen starts on and Reset All returns to
+   */
+  public constructor(initialPreset: TransitPreset = TRANSIT_DEFAULT_PRESET) {
     this.starPropertiesProperty = new DerivedProperty([this.starMassProperty], (starMass) =>
       deriveStarProperties(starMass),
     );
@@ -246,6 +249,20 @@ export class TransitModel implements TModel {
     // ── Preset selection ────────────────────────────────────────────────────────
     // lazyLink so the initial Option A (== the NumberProperty defaults) is a no-op.
     this.presetProperty.lazyLink((preset) => this.applyPreset(preset));
+
+    this.presetProperty.value = initialPreset;
+    this.presetProperty.setInitialValue(initialPreset);
+    for (const property of [
+      this.planetMassProperty,
+      this.planetRadiusProperty,
+      this.starMassProperty,
+      this.semimajorAxisProperty,
+      this.eccentricityProperty,
+      this.inclinationProperty,
+      this.longitudeProperty,
+    ]) {
+      property.setInitialValue(property.value);
+    }
   }
 
   /**

@@ -11,6 +11,8 @@ import { Screen } from "scenerystack/sim";
 import type { Tandem } from "scenerystack/tandem";
 import { createRadialVelocityIcon } from "../common/ExtrasolarPlanetsScreenIcons.js";
 import ExtrasolarPlanetsColors from "../ExtrasolarPlanetsColors.js";
+import { RADIAL_VELOCITY_DEFAULT_PRESET, RADIAL_VELOCITY_PRESETS } from "../ExtrasolarPlanetsConstants.js";
+import extrasolarPlanetsQueryParameters from "../preferences/extrasolarPlanetsQueryParameters.js";
 import { RadialVelocityModel } from "./model/RadialVelocityModel.js";
 import { RadialVelocityKeyboardHelpContent } from "./view/RadialVelocityKeyboardHelpContent.js";
 import { RadialVelocityScreenView } from "./view/RadialVelocityScreenView.js";
@@ -22,7 +24,10 @@ export class RadialVelocityScreen extends Screen<RadialVelocityModel, RadialVelo
   public constructor(options: RadialVelocityScreenOptions) {
     super(
       // Model factory — called once when the screen is first shown
-      () => new RadialVelocityModel(),
+      () =>
+        new RadialVelocityModel(
+          RADIAL_VELOCITY_PRESETS[extrasolarPlanetsQueryParameters.rvPreset - 1] ?? RADIAL_VELOCITY_DEFAULT_PRESET,
+        ),
       // View factory — receives the model instance
       (model) =>
         new RadialVelocityScreenView(model, {
