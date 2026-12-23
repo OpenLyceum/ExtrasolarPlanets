@@ -28,6 +28,7 @@ import {
   AU_M,
   CHART_CURVE_SAMPLES,
   M_SUN_KG,
+  MS_PER_SECOND,
   PLANET_TEMP_K,
   R_JUP_M,
   SECONDS_PER_DAY,
@@ -45,8 +46,6 @@ import {
   TRANSIT_NOISE_RANGE,
   TRANSIT_NUMBER_OF_MEASUREMENTS_DEFAULT,
   TRANSIT_NUMBER_OF_MEASUREMENTS_RANGE,
-  TRANSIT_PHASE_DEFAULT,
-  TRANSIT_PHASE_RANGE,
   TRANSIT_PLANET_MASS_DEFAULT,
   TRANSIT_PLANET_MASS_RANGE,
   TRANSIT_PLANET_RADIUS_DEFAULT,
@@ -55,6 +54,8 @@ import {
   TRANSIT_SEMIMAJOR_AXIS_RANGE,
   TRANSIT_STAR_MASS_DEFAULT,
   TRANSIT_STAR_MASS_RANGE,
+  TRANSIT_WINDOW_PHASE_DEFAULT,
+  TRANSIT_WINDOW_PHASE_RANGE,
   type TransitPreset,
 } from "../../ExtrasolarPlanetsConstants.js";
 import {
@@ -64,7 +65,6 @@ import {
   normalizedFluxAtPhase,
   type TransitSystem,
   transitPhaseWindow,
-  unwrapPhaseIntoWindow,
   wrapPhase,
 } from "./EclipseGeometry.js";
 
@@ -95,9 +95,13 @@ export class TransitModel implements TModel {
    * The currently-selected preset (drives the preset ComboBox). Initialized to
    * Option A, whose tuple matches the NumberProperty defaults above, so the
    * combo, the slider values, and Reset all agree. Dragging a slider does NOT
-   * clear the selection (standard PhET behaviour).
+   * clear the selection (standard PhET behaviour); restorePreset() brings the
+   * preset's values back.
    */
   public readonly presetProperty = new Property<TransitPreset>(TRANSIT_DEFAULT_PRESET);
+
+  /** Whether a slider has moved a parameter away from the selected preset. */
+  public readonly presetModifiedProperty: TReadOnlyProperty<boolean>;
 
   // ── Measurement controls ──────────────────────────────────────────────────────
   public readonly noiseProperty = new NumberProperty(TRANSIT_NOISE_DEFAULT, { range: TRANSIT_NOISE_RANGE });
@@ -111,12 +115,16 @@ export class TransitModel implements TModel {
 
   // ── Animation ─────────────────────────────────────────────────────────────────
   public readonly timer = new TimeModel();
-  /** Orbital phase 0–1 from periapsis (drives the chart cursor + transit visualization). */
-  public readonly phaseProperty = new NumberProperty(TRANSIT_PHASE_DEFAULT, { range: TRANSIT_PHASE_RANGE });
   /**
-   * Phase increment per 60-fps frame (made frame-rate independent in step()).
-   * The slider value range mirrors the Flash animation-speed control.
+   * Position in chartPhaseWindowProperty, 0 (left edge) to 1 (right edge). As in
+   * Flash, this is what the phase slider and the animation change, so the planet
+   * and the chart cursor are always in view: when the window moves (a slider, a
+   * preset) mid-transit stays mid-transit.
    */
+  public readonly windowPhaseProperty = new NumberProperty(TRANSIT_WINDOW_PHASE_DEFAULT, {
+    range: TRANSIT_WINDOW_PHASE_RANGE,
+  });
+  /** Fraction of the phase window per millisecond of play. */
   public readonly animationSpeedProperty = new NumberProperty(TRANSIT_ANIMATION_SPEED_DEFAULT, {
     range: TRANSIT_ANIMATION_SPEED_RANGE,
   });
@@ -139,6 +147,8 @@ export class TransitModel implements TModel {
    * region (transit ± 15 % margins). Unwrapped: may extend below 0 or above 1.
    */
   public readonly chartPhaseWindowProperty: TReadOnlyProperty<Range>;
+  /** Orbital phase in [0, 1) from periapsis (drives the transit visualization and the phase readout). */
+  public readonly phaseProperty: TReadOnlyProperty<number>;
   /**
    * The theoretical light curve as (unwrapped phase, normalized-flux) points
    * across chartPhaseWindowProperty. Drives the chart's theoretical LinePlot.
@@ -212,15 +222,10 @@ export class TransitModel implements TModel {
       { valueComparisonStrategy: "equalsFunction" },
     );
 
-    // Like the Flash cursor, keep the phase at the same relative spot in the
-    // window when the window moves (e.g. mid-transit stays mid-transit).
-    this.chartPhaseWindowProperty.lazyLink((window, oldWindow) => {
-      const unwrapped = unwrapPhaseIntoWindow(this.phaseProperty.value, oldWindow);
-      if (unwrapped !== null) {
-        const fraction = (unwrapped - oldWindow.min) / oldWindow.getLength();
-        this.phaseProperty.value = wrapPhase(window.min + fraction * window.getLength());
-      }
-    });
+    this.phaseProperty = new DerivedProperty(
+      [this.windowPhaseProperty, this.chartPhaseWindowProperty],
+      (windowPhase, window) => wrapPhase(window.min + windowPhase * window.getLength()),
+    );
 
     this.fluxCurveProperty = new DerivedProperty(
       [this.transitSystemProperty, this.chartPhaseWindowProperty],
@@ -244,6 +249,27 @@ export class TransitModel implements TModel {
         this.numberOfMeasurementsProperty,
       ],
       () => this.regenerateMeasurements(),
+    );
+
+    this.presetModifiedProperty = new DerivedProperty(
+      [
+        this.presetProperty,
+        this.planetMassProperty,
+        this.planetRadiusProperty,
+        this.starMassProperty,
+        this.semimajorAxisProperty,
+        this.eccentricityProperty,
+        this.inclinationProperty,
+        this.longitudeProperty,
+      ],
+      (preset, planetMass, planetRadius, starMass, separation, eccentricity, inclination, longitude) =>
+        planetMass !== preset.planetMass ||
+        planetRadius !== preset.planetRadius ||
+        starMass !== preset.starMass ||
+        separation !== preset.separation ||
+        eccentricity !== preset.eccentricity ||
+        inclination !== preset.inclination ||
+        longitude !== preset.longitude,
     );
 
     // ── Preset selection ────────────────────────────────────────────────────────
@@ -292,6 +318,11 @@ export class TransitModel implements TModel {
     return this.applyingPreset;
   }
 
+  /** Applies the selected preset again, undoing any slider changes to its parameters. */
+  public restorePreset(): void {
+    this.applyPreset(this.presetProperty.value);
+  }
+
   /**
    * Regenerates the simulated measurements: draws `numberOfMeasurements` random
    * phases inside the displayed window (so they land on the plot), evaluates the theoretical flux at each, and adds Marsaglia-polar
@@ -312,9 +343,10 @@ export class TransitModel implements TModel {
   }
 
   /**
-   * Steps the animation clock forward and, while playing, advances the orbital
-   * phase by the animation speed (treated as phase-per-frame at 60 fps, scaled
-   * by dt so it is frame-rate independent).
+   * Steps the animation clock forward and, while playing, sweeps the planet
+   * across the phase window, starting again at the left edge after the right one.
+   * joist calls this once per frame; `forced` advances while paused, for the
+   * step button.
    */
   public step(dt: number, forced = false): void {
     if (forced) {
@@ -323,7 +355,9 @@ export class TransitModel implements TModel {
       this.timer.step(dt);
     }
     if (this.timer.isPlayingProperty.value || forced) {
-      this.phaseProperty.value = wrapPhase(this.phaseProperty.value + this.animationSpeedProperty.value * dt * 60);
+      this.windowPhaseProperty.value = wrapPhase(
+        this.windowPhaseProperty.value + this.animationSpeedProperty.value * dt * MS_PER_SECOND,
+      );
     }
   }
 
@@ -340,7 +374,7 @@ export class TransitModel implements TModel {
     this.numberOfMeasurementsProperty.reset();
     this.showTheoreticalCurveProperty.reset();
     this.showSimulatedMeasurementsProperty.reset();
-    this.phaseProperty.reset();
+    this.windowPhaseProperty.reset();
     this.animationSpeedProperty.reset();
     this.presetProperty.reset();
     this.timer.reset();

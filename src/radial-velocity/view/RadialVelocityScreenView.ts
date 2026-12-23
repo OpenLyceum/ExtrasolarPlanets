@@ -11,10 +11,11 @@
  *   - grouped control panel (bottom, spanning the width: presets / planet / orbit
  *     / star / measurements)
  *   - time control (play/pause/step, beneath the orbit views)
+ *   - phase slider (beneath the control panel, right of the time control)
  *   - Reset All button (bottom-right)
  *
- * step(dt) forwards to the model so the orbital phase advances while playing,
- * driving the chart cursor and orbit views together.
+ * joist steps the model once per frame, and everything here listens to the model,
+ * so the view has no step() of its own.
  */
 
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
@@ -26,6 +27,7 @@ import {
   FLAT_RESET_ALL_BUTTON_OPTIONS,
   FLAT_TIME_CONTROL_NODE_OPTIONS,
 } from "../../common/ExtrasolarPlanetsButtonOptions.js";
+import { createPhaseControl } from "../../common/view/createPhaseControl.js";
 import { formatSignificant } from "../../common/view/formatSignificant.js";
 import { presetNameText } from "../../common/view/presetName.js";
 import ExtrasolarPlanetsColors from "../../ExtrasolarPlanetsColors.js";
@@ -39,9 +41,10 @@ import { RadialVelocityScreenSummaryContent } from "./RadialVelocityScreenSummar
 
 export type RadialVelocityScreenViewOptions = ScreenViewOptions;
 
-export class RadialVelocityScreenView extends ScreenView {
-  private readonly model: RadialVelocityModel;
+/** Decimals of the phase readout. */
+const PHASE_DECIMAL_PLACES = 3;
 
+export class RadialVelocityScreenView extends ScreenView {
   public constructor(model: RadialVelocityModel, providedOptions?: RadialVelocityScreenViewOptions) {
     // ── Accessibility: screen summary ───────────────────────────────────────────
     const options = optionize<RadialVelocityScreenViewOptions, EmptySelfOptions, ScreenViewOptions>()(
@@ -51,8 +54,6 @@ export class RadialVelocityScreenView extends ScreenView {
       providedOptions,
     );
     super(options);
-
-    this.model = model;
 
     // ── Background ────────────────────────────────────────────────────────────
     const backgroundRect = new Rectangle(0, 0, this.layoutBounds.width, this.layoutBounds.height, {
@@ -111,6 +112,21 @@ export class RadialVelocityScreenView extends ScreenView {
     timeControlNode.bottom = this.layoutBounds.maxY - SCREEN_VIEW_MARGIN;
     this.addChild(timeControlNode);
 
+    // ── Phase slider — moves the planet and the chart cursor by hand ─────────────
+    const phaseControl = createPhaseControl({
+      titleProperty: StringManager.getInstance().getRadialVelocityStrings().controls.phaseStringProperty,
+      positionProperty: model.phaseProperty,
+      phaseProperty: model.phaseProperty,
+      decimalPlaces: PHASE_DECIMAL_PLACES,
+      isPlayingProperty: model.timer.isPlayingProperty,
+      accessibleHelpText: StringManager.getInstance().getRadialVelocityA11yStrings().helpText.phaseStringProperty,
+    });
+    phaseControl.boundsProperty.link(() => {
+      phaseControl.centerX = chartNode.centerX;
+      phaseControl.centerY = timeControlNode.centerY;
+    });
+    this.addChild(phaseControl);
+
     // ── Reset All button ──────────────────────────────────────────────────────
     const resetAllButton = new ResetAllButton({
       listener: () => {
@@ -126,7 +142,7 @@ export class RadialVelocityScreenView extends ScreenView {
     // ── Accessibility: keyboard / reading traversal order ───────────────────────
     this.addChild(
       new Node({
-        pdomOrder: [...controlPanel.controlsInOrder, timeControlNode, resetAllButton],
+        pdomOrder: [...controlPanel.controlsInOrder, timeControlNode, phaseControl, resetAllButton],
       }),
     );
 
@@ -136,22 +152,20 @@ export class RadialVelocityScreenView extends ScreenView {
     // ── Accessibility: context responses ────────────────────────────────────────
     // The model applies a preset before this listener runs, so the readouts are already final.
     const responses = StringManager.getInstance().getRadialVelocityA11yStrings().responses;
-    model.presetProperty.lazyLink((preset) => {
+    const describePreset = (): void => {
       this.addAccessibleResponse(
         StringUtils.fillIn(responses.presetAppliedPatternStringProperty.value, {
-          preset: presetNameText(preset.name),
+          preset: presetNameText(model.presetProperty.value.name),
           period: formatSignificant(model.periodDaysProperty.value),
           amplitude: formatSignificant(model.amplitudeProperty.value),
         }),
       );
-    });
+    };
+    model.presetProperty.lazyLink(describePreset);
+    controlPanel.restorePresetButton.addListener(describePreset); // runs after the button's own listener
   }
 
   public reset(): void {
     // No view-side mutable state to reset yet (orbit views listen to the model).
-  }
-
-  public override step(dt: number): void {
-    this.model.step(dt);
   }
 }

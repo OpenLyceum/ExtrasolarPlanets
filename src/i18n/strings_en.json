@@ -26,7 +26,8 @@
       "animationSpeed": "Animation Speed",
       "showTheoreticalCurve": "Show Theoretical Curve",
       "showSimulatedMeasurements": "Show Simulated Measurements",
-      "showMultipleViews": "Show Multiple Views"
+      "showMultipleViews": "Show Multiple Views",
+      "phase": "Phase"
     },
     "groups": {
       "preset": "System Presets",
@@ -41,7 +42,9 @@
       "starTypePattern": "(a main sequence star of this mass would have spectral type {{type}}, temperature {{temperature}} K, and radius {{radius}} R<sub>Sun</sub>)"
     },
     "chart": {
-      "title": "Radial Velocity Curve"
+      "title": "Radial Velocity Curve",
+      "xAxis": "Orbital Phase",
+      "yAxis": "Radial Velocity (m/s)"
     },
     "viewTitles": {
       "orbitView": "Orbit View",
@@ -64,7 +67,8 @@
       "numberOfMeasurements": "Number of Measurements",
       "animationSpeed": "Animation Speed",
       "showTheoreticalCurve": "Show Theoretical Curve",
-      "showSimulatedMeasurements": "Show Simulated Measurements"
+      "showSimulatedMeasurements": "Show Simulated Measurements",
+      "phase": "Phase"
     },
     "groups": {
       "preset": "System Presets",
@@ -81,21 +85,24 @@
       "eclipseDurationNone": "Eclipse duration: —"
     },
     "chart": {
-      "title": "Light Curve"
+      "title": "Light Curve",
+      "xAxis": "Orbital Phase",
+      "yAxis": "Normalized Flux"
     },
     "viewTitles": {
       "transitView": "Transit View"
     }
   },
   "presets": {
-    "optionPattern": "{{number}}. Option {{letter}}"
+    "optionPattern": "{{number}}. Option {{letter}}",
+    "restore": "Restore Preset"
   },
   "a11y": {
     "radialVelocity": {
       "screenSummary": {
-        "playArea": "The play area shows the radial-velocity curve above and orbit diagrams (side, earth, two-dimensional, and three-dimensional views) below.",
+        "playArea": "The play area shows an orbit diagram on the left and the radial-velocity curve on the right. Show Multiple Views adds side, Earth, and three-dimensional views of the orbit to the diagram.",
         "controlArea": "The control area has sliders for the planet and star masses, orbit size, eccentricity, inclination, and longitude, plus measurement, view, and animation controls, and a Reset All button.",
-        "interactionHint": "Drag a slider or choose a system preset to see how the star's wobble changes. Use the Play button to animate the orbit."
+        "interactionHint": "Drag a slider or choose a system preset to see how the star's wobble changes. Use the Play button or the Phase slider to move the planet along its orbit."
       },
       "currentDetailsPattern": "The system has an orbital period of {{period}} days and a radial-velocity amplitude of {{amplitude}} meters per second. The host star is a {{type}} star.",
       "controls": {
@@ -115,14 +122,16 @@
         "longitude": "Rotate the orbit's periapsis orientation relative to Earth's line of sight, shifting the skewness of the velocity curve.",
         "noise": "Adjust the random velocity scatter added to the simulated measurements on a logarithmic scale.",
         "numberOfMeasurements": "Adjust how many simulated radial-velocity measurements are sampled around the orbit on a logarithmic scale.",
-        "showMultipleViews": "Toggle between the single two-dimensional orbit view and a four-panel display with side, Earth, 2D, and 3D views."
+        "showMultipleViews": "Toggle between the single two-dimensional orbit view and a four-panel display with side, Earth, 2D, and 3D views.",
+        "restorePreset": "Set the sliders back to the values of the selected preset. Available once a slider has changed one of them.",
+        "phase": "Move the planet along its orbit and the cursor along the velocity curve. Moving the slider pauses the animation."
       }
     },
     "transit": {
       "screenSummary": {
-        "playArea": "The play area shows the light curve above and a diagram of the planet crossing its star below.",
+        "playArea": "The play area shows a diagram of the planet crossing its star on the left and the light curve on the right.",
         "controlArea": "The control area has sliders for the planet and star sizes and masses, orbit size, eccentricity, inclination, and longitude, plus measurement, view, and animation controls, and a Reset All button.",
-        "interactionHint": "Drag a slider or choose a system preset to see how the transit depth and duration change. Use the Play button to animate the orbit."
+        "interactionHint": "Drag a slider or choose a system preset to see how the transit depth and duration change. Use the Play button or the Phase slider to move the planet across its star."
       },
       "currentDetailsTransitingPattern": "The planet orbits every {{period}} days. Its transit blocks {{depth}} of the star's light for {{duration}} hours. The host star is a {{type}} star.",
       "currentDetailsNoTransitPattern": "The planet orbits every {{period}} days and does not transit its star. The host star is a {{type}} star.",
@@ -143,8 +152,18 @@
         "eccentricity": "Adjust how elongated the orbit is, shifting the timing and duration of the transit.",
         "inclination": "Tilt the orbital plane relative to Earth's line of sight; transits occur only near 90 degrees (edge-on).",
         "longitude": "Rotate the orbit's periapsis orientation relative to Earth's line of sight, changing the planet's speed and distance during transit.",
-        "noise": "Adjust the random flux scatter added to the simulated light-curve measurements on a logarithmic scale."
+        "noise": "Adjust the random flux scatter added to the simulated light-curve measurements on a logarithmic scale.",
+        "restorePreset": "Set the sliders back to the values of the selected preset. Available once a slider has changed one of them.",
+        "phase": "Move the planet across its star and the cursor along the light curve. Moving the slider pauses the animation."
       }
+    },
+    "values": {
+      "oneJupiterMassPattern": "{{value}} Jupiter mass",
+      "jupiterMassesPattern": "{{value}} Jupiter masses",
+      "oneJupiterRadiusPattern": "{{value}} Jupiter radius",
+      "jupiterRadiiPattern": "{{value}} Jupiter radii",
+      "oneSunMassPattern": "{{value}} solar mass",
+      "sunMassesPattern": "{{value}} solar masses"
     }
   },
   "preferences": {

@@ -19,6 +19,9 @@ const FLAT_BUTTON_APPEARANCE_OPTIONS = {
   buttonAppearanceStrategy: ButtonNode.FlatAppearanceStrategy,
 } as const;
 
+/** Options for rectangular push buttons with a text label. */
+export const FLAT_PUSH_BUTTON_OPTIONS = { ...FLAT_BUTTON_APPEARANCE_OPTIONS } as const;
+
 /** Options for ResetAllButton (extends RoundPushButton via ResetButton). */
 export const FLAT_RESET_ALL_BUTTON_OPTIONS = { ...FLAT_BUTTON_APPEARANCE_OPTIONS } as const;
 

@@ -26,7 +26,8 @@
       "animationSpeed": "Vitesse d'animation",
       "showTheoreticalCurve": "Afficher la courbe théorique",
       "showSimulatedMeasurements": "Afficher les mesures simulées",
-      "showMultipleViews": "Afficher plusieurs vues"
+      "showMultipleViews": "Afficher plusieurs vues",
+      "phase": "Phase"
     },
     "groups": {
       "preset": "Systèmes prédéfinis",
@@ -41,7 +42,9 @@
       "starTypePattern": "(une étoile de la séquence principale de cette masse aurait un type spectral {{type}}, une température de {{temperature}} K et un rayon de {{radius}} R<sub>Sun</sub>)"
     },
     "chart": {
-      "title": "Courbe de vitesse radiale"
+      "title": "Courbe de vitesse radiale",
+      "xAxis": "Phase orbitale",
+      "yAxis": "Vitesse radiale (m/s)"
     },
     "viewTitles": {
       "orbitView": "Vue de l'orbite",
@@ -64,7 +67,8 @@
       "numberOfMeasurements": "Nombre de mesures",
       "animationSpeed": "Vitesse d'animation",
       "showTheoreticalCurve": "Afficher la courbe théorique",
-      "showSimulatedMeasurements": "Afficher les mesures simulées"
+      "showSimulatedMeasurements": "Afficher les mesures simulées",
+      "phase": "Phase"
     },
     "groups": {
       "preset": "Systèmes prédéfinis",
@@ -81,21 +85,24 @@
       "eclipseDurationNone": "Durée de l'éclipse : —"
     },
     "chart": {
-      "title": "Courbe de lumière"
+      "title": "Courbe de lumière",
+      "xAxis": "Phase orbitale",
+      "yAxis": "Flux normalisé"
     },
     "viewTitles": {
       "transitView": "Vue du transit"
     }
   },
   "presets": {
-    "optionPattern": "{{number}}. Option {{letter}}"
+    "optionPattern": "{{number}}. Option {{letter}}",
+    "restore": "Rétablir les valeurs"
   },
   "a11y": {
     "radialVelocity": {
       "screenSummary": {
-        "playArea": "La zone de travail affiche la courbe de vitesse radiale en haut et les diagrammes d'orbite (vues latérale, de la Terre, bidimensionnelle et tridimensionnelle) en bas.",
+        "playArea": "La zone de travail affiche un diagramme de l'orbite à gauche et la courbe de vitesse radiale à droite. Afficher plusieurs vues ajoute au diagramme les vues latérale, depuis la Terre et tridimensionnelle de l'orbite.",
         "controlArea": "La zone de contrôle possède des curseurs pour les masses de la planète et de l'étoile, la taille de l'orbite, l'excentricité, l'inclinaison et la longitude, ainsi que des commandes de mesure, de vue et d'animation, et un bouton Tout réinitialiser.",
-        "interactionHint": "Faites glisser un curseur ou choisissez un système prédéfini pour voir comment l'oscillation de l'étoile change. Utilisez le bouton Lecture pour animer l'orbite."
+        "interactionHint": "Faites glisser un curseur ou choisissez un système prédéfini pour voir comment l'oscillation de l'étoile change. Utilisez le bouton Lecture ou le curseur Phase pour déplacer la planète sur son orbite."
       },
       "currentDetailsPattern": "Le système a une période orbitale de {{period}} jours et une amplitude de vitesse radiale de {{amplitude}} mètres par seconde. L'étoile hôte est une étoile de type {{type}}.",
       "controls": {
@@ -115,14 +122,16 @@
         "longitude": "Faites pivoter l'orientation du périastre par rapport à la ligne de visée, ce qui modifie l'asymétrie de la courbe de vitesse.",
         "noise": "Ajustez la dispersion aléatoire de vitesse ajoutée aux mesures simulées sur une échelle logarithmique.",
         "numberOfMeasurements": "Ajustez le nombre de mesures simulées de vitesse radiale réparties sur l'orbite sur une échelle logarithmique.",
-        "showMultipleViews": "Basculez entre la vue orbitale bidimensionnelle unique et l'affichage à quatre vues (latérale, depuis la Terre, 2D et 3D)."
+        "showMultipleViews": "Basculez entre la vue orbitale bidimensionnelle unique et l'affichage à quatre vues (latérale, depuis la Terre, 2D et 3D).",
+        "restorePreset": "Remettez les curseurs aux valeurs du système prédéfini sélectionné. Disponible dès qu'un curseur a modifié l'une d'elles.",
+        "phase": "Déplacez la planète sur son orbite et le repère sur la courbe de vitesse. Déplacer le curseur met l'animation en pause."
       }
     },
     "transit": {
       "screenSummary": {
-        "playArea": "La zone de travail affiche la courbe de lumière en haut et un diagramme de la planète passant devant son étoile en bas.",
+        "playArea": "La zone de travail affiche un diagramme de la planète passant devant son étoile à gauche et la courbe de lumière à droite.",
         "controlArea": "La zone de contrôle possède des curseurs pour les tailles et masses de la planète et de l'étoile, la taille de l'orbite, l'excentricité, l'inclinaison et la longitude, ainsi que des commandes de mesure, de vue et d'animation, et un bouton Tout réinitialiser.",
-        "interactionHint": "Faites glisser un curseur ou choisissez un système prédéfini pour voir comment la profondeur et la durée du transit changent. Utilisez le bouton Lecture pour animer l'orbite."
+        "interactionHint": "Faites glisser un curseur ou choisissez un système prédéfini pour voir comment la profondeur et la durée du transit changent. Utilisez le bouton Lecture ou le curseur Phase pour déplacer la planète devant son étoile."
       },
       "currentDetailsTransitingPattern": "La planète orbite tous les {{period}} jours. Son transit bloque {{depth}} de la lumière de l'étoile pendant {{duration}} heures. L'étoile hôte est une étoile de type {{type}}.",
       "currentDetailsNoTransitPattern": "La planète orbite tous les {{period}} jours et ne transite pas son étoile. L'étoile hôte est une étoile de type {{type}}.",
@@ -143,8 +152,18 @@
         "eccentricity": "Ajustez l'allongement de l'orbite, ce qui modifie l'instant et la durée du transit.",
         "inclination": "Inclinez le plan orbital par rapport à la ligne de visée depuis la Terre ; un transit ne se produit qu'à proximité de 90 degrés (par la tranche).",
         "longitude": "Faites pivoter l'orientation du périastre par rapport à la ligne de visée, ce qui modifie la vitesse et la distance de la planète lors du transit.",
-        "noise": "Ajustez la dispersion aléatoire de flux ajoutée aux mesures simulées de la courbe de lumière sur une échelle logarithmique."
+        "noise": "Ajustez la dispersion aléatoire de flux ajoutée aux mesures simulées de la courbe de lumière sur une échelle logarithmique.",
+        "restorePreset": "Remettez les curseurs aux valeurs du système prédéfini sélectionné. Disponible dès qu'un curseur a modifié l'une d'elles.",
+        "phase": "Déplacez la planète devant son étoile et le repère sur la courbe de lumière. Déplacer le curseur met l'animation en pause."
       }
+    },
+    "values": {
+      "oneJupiterMassPattern": "{{value}} masse de Jupiter",
+      "jupiterMassesPattern": "{{value}} masses de Jupiter",
+      "oneJupiterRadiusPattern": "{{value}} rayon de Jupiter",
+      "jupiterRadiiPattern": "{{value}} rayons de Jupiter",
+      "oneSunMassPattern": "{{value}} masse solaire",
+      "sunMassesPattern": "{{value}} masses solaires"
     }
   },
   "preferences": {

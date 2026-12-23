@@ -3,7 +3,7 @@
  *
  * Model for the Radial Velocity (Doppler-wobble) screen. Holds the orbital and
  * measurement control Properties and exposes the derived observables — orbital
- * period, RV semi-amplitude K, systemic velocity, and host-star properties —
+ * period, RV semi-amplitude K, center velocity, and host-star properties —
  * that the readouts and the chart bind to.
  *
  * Physics lives in the pure helpers under src/common; this class only wires
@@ -35,6 +35,7 @@ import {
   AU_M,
   CHART_CURVE_SAMPLES,
   M_SUN_KG,
+  MS_PER_SECOND,
   RADIAL_VELOCITY_DEFAULT_PRESET,
   type RadialVelocityPreset,
   RV_ANIMATION_SPEED_DEFAULT,
@@ -80,9 +81,12 @@ export class RadialVelocityModel implements TModel {
    * Option A, whose tuple matches the NumberProperty defaults above, so the
    * combo, the slider values, and Reset all agree. Dragging a slider does NOT
    * clear the selection (standard PhET behaviour) — the combo still names the
-   * last-chosen preset.
+   * last-chosen preset, and restorePreset() brings its values back.
    */
   public readonly presetProperty = new Property<RadialVelocityPreset>(RADIAL_VELOCITY_DEFAULT_PRESET);
+
+  /** Whether a slider has moved a parameter away from the selected preset. */
+  public readonly presetModifiedProperty: TReadOnlyProperty<boolean>;
 
   // ── Measurement controls ──────────────────────────────────────────────────────
   public readonly noiseProperty = new NumberProperty(RV_NOISE_DEFAULT, { range: RV_NOISE_RANGE }); // m/s
@@ -100,8 +104,8 @@ export class RadialVelocityModel implements TModel {
   /** Orbital phase 0–1 (drives the chart cursor and the orbit views). */
   public readonly phaseProperty = new NumberProperty(RV_PHASE_DEFAULT, { range: RV_PHASE_RANGE });
   /**
-   * Phase increment per 60-fps frame (made frame-rate independent in step()).
-   * The slider value range mirrors the Flash animation-speed control.
+   * Orbital phase per millisecond of play, the unit of the Flash animation-speed
+   * slider, whose range this mirrors.
    */
   public readonly animationSpeedProperty = new NumberProperty(RV_ANIMATION_SPEED_DEFAULT, {
     range: RV_ANIMATION_SPEED_RANGE,
@@ -116,7 +120,7 @@ export class RadialVelocityModel implements TModel {
   public readonly periodDaysProperty: TReadOnlyProperty<number>;
   /** Radial-velocity semi-amplitude K in m/s (readout + chart y-range). */
   public readonly amplitudeProperty: TReadOnlyProperty<number>;
-  /** Systemic centre-of-mass velocity offset in m/s. */
+  /** Midpoint of the velocity curve, K·e·cos ω, in m/s (part of the orbital motion, not a systemic velocity). */
   public readonly centerVelocityProperty: TReadOnlyProperty<number>;
   /**
    * The theoretical radial-velocity curve as (phase, velocity m/s) points across
@@ -202,6 +206,25 @@ export class RadialVelocityModel implements TModel {
       () => this.regenerateMeasurements(),
     );
 
+    this.presetModifiedProperty = new DerivedProperty(
+      [
+        this.presetProperty,
+        this.starMassProperty,
+        this.planetMassProperty,
+        this.eccentricityProperty,
+        this.semimajorAxisProperty,
+        this.inclinationProperty,
+        this.longitudeProperty,
+      ],
+      (preset, starMass, planetMass, eccentricity, separation, inclination, longitude) =>
+        starMass !== preset.starMass ||
+        planetMass !== preset.planetMass ||
+        eccentricity !== preset.eccentricity ||
+        separation !== preset.separation ||
+        inclination !== preset.inclination ||
+        longitude !== preset.longitude,
+    );
+
     // ── Preset selection ────────────────────────────────────────────────────────
     // lazyLink (not link) so applying the initial Option A on construction is a
     // no-op — its tuple already matches the NumberProperty defaults.
@@ -234,6 +257,11 @@ export class RadialVelocityModel implements TModel {
     this.longitudeProperty.value = preset.longitude;
   }
 
+  /** Applies the selected preset again, undoing any slider changes to its parameters. */
+  public restorePreset(): void {
+    this.applyPreset(this.presetProperty.value);
+  }
+
   /**
    * Regenerates the simulated measurements: draws `numberOfMeasurements` random
    * mean anomalies, converts each to a true anomaly + theoretical velocity, and
@@ -259,8 +287,8 @@ export class RadialVelocityModel implements TModel {
 
   /**
    * Steps the animation clock forward and, while playing, advances the orbital
-   * phase by the animation speed (treated as phase-per-frame at 60 fps, scaled
-   * by dt so it is frame-rate independent).
+   * phase by the animation speed (phase per millisecond). joist calls this once
+   * per frame; `forced` advances while paused, for the step button.
    */
   public step(dt: number, forced = false): void {
     if (forced) {
@@ -269,7 +297,7 @@ export class RadialVelocityModel implements TModel {
       this.timer.step(dt);
     }
     if (this.timer.isPlayingProperty.value || forced) {
-      const phase = this.phaseProperty.value + this.animationSpeedProperty.value * dt * 60;
+      const phase = this.phaseProperty.value + this.animationSpeedProperty.value * dt * MS_PER_SECOND;
       this.phaseProperty.value = ((phase % 1) + 1) % 1;
     }
   }

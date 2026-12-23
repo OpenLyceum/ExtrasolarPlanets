@@ -26,7 +26,8 @@
       "animationSpeed": "Velocidad de animación",
       "showTheoreticalCurve": "Mostrar curva teórica",
       "showSimulatedMeasurements": "Mostrar mediciones simuladas",
-      "showMultipleViews": "Mostrar múltiples vistas"
+      "showMultipleViews": "Mostrar múltiples vistas",
+      "phase": "Fase"
     },
     "groups": {
       "preset": "Sistemas predefinidos",
@@ -41,7 +42,9 @@
       "starTypePattern": "(una estrella de la secuencia principal de esta masa tendría tipo espectral {{type}}, temperatura {{temperature}} K y radio {{radius}} R<sub>Sun</sub>)"
     },
     "chart": {
-      "title": "Curva de velocidad radial"
+      "title": "Curva de velocidad radial",
+      "xAxis": "Fase orbital",
+      "yAxis": "Velocidad radial (m/s)"
     },
     "viewTitles": {
       "orbitView": "Vista de la órbita",
@@ -64,7 +67,8 @@
       "numberOfMeasurements": "Número de mediciones",
       "animationSpeed": "Velocidad de animación",
       "showTheoreticalCurve": "Mostrar curva teórica",
-      "showSimulatedMeasurements": "Mostrar mediciones simuladas"
+      "showSimulatedMeasurements": "Mostrar mediciones simuladas",
+      "phase": "Fase"
     },
     "groups": {
       "preset": "Sistemas predefinidos",
@@ -81,21 +85,24 @@
       "eclipseDurationNone": "Duración del eclipse: —"
     },
     "chart": {
-      "title": "Curva de luz"
+      "title": "Curva de luz",
+      "xAxis": "Fase orbital",
+      "yAxis": "Flujo normalizado"
     },
     "viewTitles": {
       "transitView": "Vista del tránsito"
     }
   },
   "presets": {
-    "optionPattern": "{{number}}. Opción {{letter}}"
+    "optionPattern": "{{number}}. Opción {{letter}}",
+    "restore": "Restablecer valores"
   },
   "a11y": {
     "radialVelocity": {
       "screenSummary": {
-        "playArea": "El área de trabajo muestra la curva de velocidad radial arriba y los diagramas de órbita (vistas lateral, de la Tierra, bidimensional y tridimensional) abajo.",
+        "playArea": "El área de trabajo muestra un diagrama de la órbita a la izquierda y la curva de velocidad radial a la derecha. Mostrar múltiples vistas añade al diagrama las vistas lateral, desde la Tierra y tridimensional de la órbita.",
         "controlArea": "El área de control tiene controles deslizantes para las masas del planeta y la estrella, el tamaño de la órbita, la excentricidad, la inclinación y la longitud, además de controles de medición, vista y animación, y un botón Restablecer todo.",
-        "interactionHint": "Arrastra un control deslizante o elige un sistema predefinido para ver cómo cambia el cabeceo de la estrella. Usa el botón Reproducir para animar la órbita."
+        "interactionHint": "Arrastra un control deslizante o elige un sistema predefinido para ver cómo cambia el cabeceo de la estrella. Usa el botón Reproducir o el control deslizante Fase para mover el planeta por su órbita."
       },
       "currentDetailsPattern": "El sistema tiene un periodo orbital de {{period}} días y una amplitud de velocidad radial de {{amplitude}} metros por segundo. La estrella anfitriona es una estrella de tipo {{type}}.",
       "controls": {
@@ -115,14 +122,16 @@
         "longitude": "Gira la orientación del periastro respecto a la línea de visión, desplazando la asimetría de la curva de velocidad.",
         "noise": "Ajusta la dispersión aleatoria de velocidad añadida a las mediciones simuladas en una escala logarítmica.",
         "numberOfMeasurements": "Ajusta cuántas mediciones simuladas de velocidad radial se muestrean a lo largo de la órbita en una escala logarítmica.",
-        "showMultipleViews": "Alterna entre una sola vista orbital bidimensional y una pantalla de cuatro paneles con vistas lateral, desde la Tierra, 2D y 3D."
+        "showMultipleViews": "Alterna entre una sola vista orbital bidimensional y una pantalla de cuatro paneles con vistas lateral, desde la Tierra, 2D y 3D.",
+        "restorePreset": "Devuelve los controles deslizantes a los valores del sistema predefinido seleccionado. Disponible cuando un control ha cambiado alguno de ellos.",
+        "phase": "Mueve el planeta por su órbita y el cursor por la curva de velocidad. Al mover el control se pausa la animación."
       }
     },
     "transit": {
       "screenSummary": {
-        "playArea": "El área de trabajo muestra la curva de luz arriba y un diagrama del planeta cruzando su estrella abajo.",
+        "playArea": "El área de trabajo muestra un diagrama del planeta cruzando su estrella a la izquierda y la curva de luz a la derecha.",
         "controlArea": "El área de control tiene controles deslizantes para los tamaños y masas del planeta y la estrella, el tamaño de la órbita, la excentricidad, la inclinación y la longitud, además de controles de medición, vista y animación, y un botón Restablecer todo.",
-        "interactionHint": "Arrastra un control deslizante o elige un sistema predefinido para ver cómo cambian la profundidad y la duración del tránsito. Usa el botón Reproducir para animar la órbita."
+        "interactionHint": "Arrastra un control deslizante o elige un sistema predefinido para ver cómo cambian la profundidad y la duración del tránsito. Usa el botón Reproducir o el control deslizante Fase para mover el planeta frente a su estrella."
       },
       "currentDetailsTransitingPattern": "El planeta orbita cada {{period}} días. Su tránsito bloquea {{depth}} de la luz de la estrella durante {{duration}} horas. La estrella anfitriona es una estrella de tipo {{type}}.",
       "currentDetailsNoTransitPattern": "El planeta orbita cada {{period}} días y no transita su estrella. La estrella anfitriona es una estrella de tipo {{type}}.",
@@ -143,8 +152,18 @@
         "eccentricity": "Ajusta cuán alargada es la órbita, desplazando el momento y la duración del tránsito.",
         "inclination": "Inclina el plano orbital respecto a la línea de visión desde la Tierra; los tránsitos solo ocurren cerca de 90 grados (de canto).",
         "longitude": "Gira la orientación del periastro respecto a la línea de visión, cambiando la velocidad y la distancia del planeta durante el tránsito.",
-        "noise": "Ajusta la dispersión aleatoria de flujo añadida a las mediciones simuladas de la curva de luz en una escala logarítmica."
+        "noise": "Ajusta la dispersión aleatoria de flujo añadida a las mediciones simuladas de la curva de luz en una escala logarítmica.",
+        "restorePreset": "Devuelve los controles deslizantes a los valores del sistema predefinido seleccionado. Disponible cuando un control ha cambiado alguno de ellos.",
+        "phase": "Mueve el planeta frente a su estrella y el cursor por la curva de luz. Al mover el control se pausa la animación."
       }
+    },
+    "values": {
+      "oneJupiterMassPattern": "{{value}} masa de Júpiter",
+      "jupiterMassesPattern": "{{value}} masas de Júpiter",
+      "oneJupiterRadiusPattern": "{{value}} radio de Júpiter",
+      "jupiterRadiiPattern": "{{value}} radios de Júpiter",
+      "oneSunMassPattern": "{{value}} masa solar",
+      "sunMassesPattern": "{{value}} masas solares"
     }
   },
   "preferences": {

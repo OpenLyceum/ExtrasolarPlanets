@@ -9,7 +9,7 @@
 import { NumberProperty, StringProperty } from "scenerystack/axon";
 import { Range } from "scenerystack/dot";
 import { type Node, RichText } from "scenerystack/scenery";
-import { NumberDisplay } from "scenerystack/scenery-phet";
+import { type NumberControl, NumberDisplay } from "scenerystack/scenery-phet";
 import { describe, expect, it } from "vitest";
 import {
   createLogarithmicProxy,
@@ -27,6 +27,10 @@ function readout(control: Node): string {
   const display = find(control, NumberDisplay);
   return (display && find(display, RichText)?.string) ?? "";
 }
+
+/** The slider's aria-valuetext, less the hair space scenery adds to make a repeated value be read again. */
+const spokenValue = (control: NumberControl): string =>
+  (control.slider as unknown as { ariaValueText: string }).ariaValueText.trim();
 
 describe("createLogarithmicProxy", () => {
   it("maps the value to its log and back, rounded to the shown figures", () => {
@@ -75,5 +79,23 @@ describe("createNumberControl", () => {
     expect(readout(control)).toBe("1 MJ");
     mass.value = 0.00315;
     expect(readout(control)).toBe("0.00315 MJ");
+  });
+
+  it("speaks a value without the markup of its visible units", () => {
+    for (const logarithmic of [true, false]) {
+      const mass = new NumberProperty(1, { range: MASS_RANGE });
+      const control = createNumberControl(new StringProperty("Mass"), mass, MASS_RANGE, {
+        unitsProperty: new StringProperty("M<sub>Jup</sub>"),
+        logarithmic,
+        ...(logarithmic ? { significantFigures: 3 } : { decimalPlaces: 2 }),
+        accessibleValuePatterns: {
+          one: new StringProperty("{{value}} Jupiter mass"),
+          other: new StringProperty("{{value}} Jupiter masses"),
+        },
+      });
+      expect(spokenValue(control)).toBe(logarithmic ? "1 Jupiter mass" : "1.00 Jupiter mass");
+      mass.value = 2.5;
+      expect(spokenValue(control)).toBe(logarithmic ? "2.5 Jupiter masses" : "2.50 Jupiter masses");
+    }
   });
 });

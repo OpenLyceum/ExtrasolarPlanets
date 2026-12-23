@@ -18,7 +18,7 @@ Shared code uses the `ExtrasolarPlanets` prefix; per-screen code uses `RadialVel
 | Screens | `src/radial-velocity/RadialVelocityScreen.ts`, `src/transit/TransitScreen.ts` |
 | Models | `radial-velocity/model/RadialVelocityModel.ts`, `transit/model/TransitModel.ts`, `transit/model/EclipseGeometry.ts` |
 | Shared physics | `src/common/OrbitalMechanics.ts`, `StarProperties.ts`, `RandomUtils.ts`, `Projection3D.ts` |
-| Shared views | `src/common/view/chartUtils.ts`, `createNumberControl.ts`, `StarPropertiesNode.ts`, `ExtrasolarPlanetsPanel.ts` |
+| Shared views | `src/common/view/chartUtils.ts`, `createNumberControl.ts`, `createPhaseControl.ts`, `createChartTitles.ts`, `StarPropertiesNode.ts`, `ExtrasolarPlanetsPanel.ts` |
 | Animation | `src/common/TimeModel.ts` (composed into both screen models) |
 | Colors / constants | `src/ExtrasolarPlanetsConstants.ts`, `src/ExtrasolarPlanetsColors.ts` |
 | Strings | `src/i18n/StringManager.ts` |
@@ -32,11 +32,12 @@ Two **independent** screen models — slider values do not carry between screens
 | Screen | Model | Notes |
 |---|---|---|
 | **Radial Velocity** | `RadialVelocityModel` | Orbital sliders + noise/measurement count; derived period, amplitude *K*, theoretical curve, noisy scatter; optional four orbit perspectives driven by `phaseProperty`; default phase 0 (periapsis) |
-| **Transit** | `TransitModel` + `EclipseGeometry.ts` | Adds `planetRadiusProperty`; derived eclipse depth/duration, flux curve, measurements; default phase 0.25 (mid-transit for Option A); no limb darkening |
+| **Transit** | `TransitModel` + `EclipseGeometry.ts` | Adds `planetRadiusProperty`; derived eclipse depth/duration, flux curve, measurements; `windowPhaseProperty` (0–1 across the light-curve window, default mid-transit) drives the derived `phaseProperty`; no limb darkening |
 
 **Shared gotchas**
 
 - RV amplitude uses the **Flash/NAAP approximation** `a₁ = (Mp/M★)·a`, not the full reduced-mass textbook form — preserve unless porting fidelity changes.
+- Animation speeds are in phase **per millisecond** (RV, as in Flash) or window fraction per millisecond (Transit). joist steps each model once per frame; a ScreenView must not call `model.step` again.
 - UI label **"Longitude"** is argument of periapsis **ω** (Flash naming).
 - Simulated measurements are regenerated via `Multilink` + mutable `Property`, not `DerivedProperty`, so scatter stays stable until inputs change.
 - Preset names are English proper nouns and are **not localized**; presets set orbital parameters only (not noise, measurement count, animation speed, or phase).
@@ -47,7 +48,7 @@ Two **independent** screen models — slider values do not carry between screens
 Follows the shared [OpenLyceum accessibility convention](https://github.com/OpenLyceum/Baton/blob/main/ACCESSIBILITY.md).
 Each screen registers `*ScreenSummaryContent` and `*KeyboardHelpContent`, with explicit `pdomOrder` on a wrapper `Node`. A11y strings live under `a11y.radialVelocity` and `a11y.transit` in each locale JSON, via `StringManager.getRadialVelocityA11yStrings()` / `getTransitA11yStrings()`. Keep `currentDetailsContent` live over model state; every interactive node needs an `accessibleName`.
 
-Context responses (`a11y.*.responses`): choosing a preset announces its name with the period and K (RV) or the transit it gives (Transit), and on the Transit screen a slider change that makes the transit start or stop announces it. A preset sets its parameters one at a time, so the Transit view skips the start/stop response while `TransitModel.isApplyingPreset` is true and describes only the final state.
+Context responses (`a11y.*.responses`): choosing or restoring a preset announces its name with the period and K (RV) or the transit it gives (Transit), and on the Transit screen a slider change that makes the transit start or stop announces it. A preset sets its parameters one at a time, so the Transit view skips the start/stop response while `TransitModel.isApplyingPreset` is true and describes only the final state.
 
 **Drawing conventions.** Earth is towards +z on both screens: the Side View (x, z) puts Earth at the top under a "To Earth" arrow, so a star moving down it is receding (positive RV), and the transit view draws the planet over the star only when `planetInFront` (the flux test) is true; at superior conjunction it is behind the star.
 
@@ -62,14 +63,15 @@ Context responses (`a11y.*.responses`): choosing a preset announces its name wit
 
 | File | Covers |
 |---|---|
-| `OrbitalMechanics.test.ts` | Kepler period, anomalies, *K*, center velocity |
+| `OrbitalMechanics.test.ts` | Kepler period, anomalies, *K*, center velocity; RV curve against the derivative of the star's position |
 | `EclipseGeometry.test.ts` | Overlap, HD 209458 b geometry |
 | `StarProperties.test.ts` | Sun, M-dwarf, spectral table |
 | `RandomUtils.test.ts` | `polarGaussian` statistics |
 | `Projection3D.test.ts` | Rotations, `orbitalPlanePosition` |
-| `Presets.test.ts` | Preset + reset on both models; startup preset and reset back to it; `isApplyingPreset`; depth current when the transit starts/stops |
+| `Presets.test.ts` | Preset + reset on both models; restoring a modified preset; startup preset and reset back to it, including mid-transit; `isApplyingPreset`; depth current when the transit starts/stops |
 | `TimeModel.test.ts` | Play/pause/reset |
-| `manual-stepping.test.ts` | Paused step button advances one frame and wraps the orbit, both screens |
+| `manual-stepping.test.ts` | Animation rates; planet stays in the transit window; paused step button advances one frame |
+| `ScreenViews.test.ts` | Model stepped once per frame; no markup in spoken slider values; distinct flux labels for every startup preset |
 | `chartUtils.test.ts` | Chart y-range, including the ±kσ noise margin |
 | `formatSignificant.test.ts` | Significant-figure readouts |
 | `createNumberControl.test.ts` | Logarithmic proxy: rounding, range ends, unrounded presets, integer count, readout with units |

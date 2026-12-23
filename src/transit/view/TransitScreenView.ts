@@ -10,10 +10,11 @@
  *   - grouped control panel (bottom, spanning the width: presets / planet / orbit
  *     / star / measurements)
  *   - time control (play/pause/step, beneath the visualization)
+ *   - phase slider (beneath the control panel, right of the time control)
  *   - Reset All button (bottom-right)
  *
- * step(dt) forwards to the model so the orbital phase advances while playing,
- * driving the chart cursor and the planet across the star together.
+ * joist steps the model once per frame, and everything here listens to the model,
+ * so the view has no step() of its own.
  */
 
 import { DerivedProperty } from "scenerystack/axon";
@@ -26,6 +27,7 @@ import {
   FLAT_RESET_ALL_BUTTON_OPTIONS,
   FLAT_TIME_CONTROL_NODE_OPTIONS,
 } from "../../common/ExtrasolarPlanetsButtonOptions.js";
+import { createPhaseControl } from "../../common/view/createPhaseControl.js";
 import { formatSignificant } from "../../common/view/formatSignificant.js";
 import { presetNameText } from "../../common/view/presetName.js";
 import ExtrasolarPlanetsColors from "../../ExtrasolarPlanetsColors.js";
@@ -39,9 +41,10 @@ import { TransitVisualizationNode } from "./TransitVisualizationNode.js";
 
 export type TransitScreenViewOptions = ScreenViewOptions;
 
-export class TransitScreenView extends ScreenView {
-  private readonly model: TransitModel;
+/** Decimals of the phase readout: enough to place the planet within the window of a year-long orbit. */
+const PHASE_DECIMAL_PLACES = 5;
 
+export class TransitScreenView extends ScreenView {
   public constructor(model: TransitModel, providedOptions?: TransitScreenViewOptions) {
     const options = optionize<TransitScreenViewOptions, EmptySelfOptions, ScreenViewOptions>()(
       {
@@ -50,8 +53,6 @@ export class TransitScreenView extends ScreenView {
       providedOptions,
     );
     super(options);
-
-    this.model = model;
 
     // ── Background ────────────────────────────────────────────────────────────
     const backgroundRect = new Rectangle(0, 0, this.layoutBounds.width, this.layoutBounds.height, {
@@ -110,6 +111,21 @@ export class TransitScreenView extends ScreenView {
     timeControlNode.bottom = this.layoutBounds.maxY - SCREEN_VIEW_MARGIN;
     this.addChild(timeControlNode);
 
+    // ── Phase slider — moves the planet and the chart cursor by hand ─────────────
+    const phaseControl = createPhaseControl({
+      titleProperty: StringManager.getInstance().getTransitStrings().controls.phaseStringProperty,
+      positionProperty: model.windowPhaseProperty,
+      phaseProperty: model.phaseProperty,
+      decimalPlaces: PHASE_DECIMAL_PLACES,
+      isPlayingProperty: model.timer.isPlayingProperty,
+      accessibleHelpText: StringManager.getInstance().getTransitA11yStrings().helpText.phaseStringProperty,
+    });
+    phaseControl.boundsProperty.link(() => {
+      phaseControl.centerX = chartNode.centerX;
+      phaseControl.centerY = timeControlNode.centerY;
+    });
+    this.addChild(phaseControl);
+
     // ── Reset All button ──────────────────────────────────────────────────────
     const resetAllButton = new ResetAllButton({
       listener: () => {
@@ -125,7 +141,7 @@ export class TransitScreenView extends ScreenView {
     // ── Accessibility: keyboard / reading traversal order ───────────────────────
     this.addChild(
       new Node({
-        pdomOrder: [...controlPanel.controlsInOrder, timeControlNode, resetAllButton],
+        pdomOrder: [...controlPanel.controlsInOrder, timeControlNode, phaseControl, resetAllButton],
       }),
     );
 
@@ -149,21 +165,19 @@ export class TransitScreenView extends ScreenView {
         this.addAccessibleResponse(transitDescription());
       }
     });
-    model.presetProperty.lazyLink((preset) => {
+    const describePreset = (): void => {
       this.addAccessibleResponse(
         StringUtils.fillIn(responses.presetAppliedPatternStringProperty.value, {
-          preset: presetNameText(preset.name),
+          preset: presetNameText(model.presetProperty.value.name),
           state: transitDescription(),
         }),
       );
-    });
+    };
+    model.presetProperty.lazyLink(describePreset);
+    controlPanel.restorePresetButton.addListener(describePreset); // runs after the button's own listener
   }
 
   public reset(): void {
     // No view-side mutable state to reset yet (the visualization listens to the model).
-  }
-
-  public override step(dt: number): void {
-    this.model.step(dt);
   }
 }

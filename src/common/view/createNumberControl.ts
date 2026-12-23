@@ -21,15 +21,32 @@ import { DerivedProperty, NumberProperty, type TReadOnlyProperty } from "scenery
 import { Range, toFixed } from "scenerystack/dot";
 import { combineOptions } from "scenerystack/phet-core";
 import { StringUtils } from "scenerystack/phetcommon";
-import { NumberControl, type NumberControlOptions, type NumberDisplayOptions } from "scenerystack/scenery-phet";
+import {
+  NumberControl,
+  type NumberControlOptions,
+  type NumberControlSliderOptions,
+  type NumberDisplayOptions,
+} from "scenerystack/scenery-phet";
 import ExtrasolarPlanetsColors from "../../ExtrasolarPlanetsColors.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import { FLAT_ARROW_BUTTON_OPTIONS } from "../ExtrasolarPlanetsButtonOptions.js";
 import { formatSignificant } from "./formatSignificant.js";
 
+/** Spoken value patterns, e.g. "{{value}} Jupiter mass" and "{{value}} Jupiter masses". */
+type AccessibleValuePatterns = {
+  readonly one: TReadOnlyProperty<string>;
+  readonly other: TReadOnlyProperty<string>;
+};
+
 type CreateNumberControlSelfOptions = {
   /** Localized unit suffix appended after the value (e.g. "AU", "m/s"). */
   unitsProperty?: TReadOnlyProperty<string>;
+  /**
+   * Spoken form of the value, for units whose visible label has markup: `{{value}}`
+   * patterns for a value of 1 and for any other. Without it the slider's
+   * aria-valuetext is the readout's text.
+   */
+  accessibleValuePatterns?: AccessibleValuePatterns;
   /** Digits shown after the decimal point in the readout (default 0). */
   decimalPlaces?: number;
   /**
@@ -127,6 +144,11 @@ export function createNumberControl(
       fill: ExtrasolarPlanetsColors.textColorProperty,
     },
   };
+  const formatValue = (value: number): string =>
+    options.significantFigures === undefined
+      ? toFixed(value, decimalPlaces)
+      : formatSignificant(value, options.significantFigures);
+
   let numberDisplayOptions = valuePattern
     ? combineOptions<NumberDisplayOptions>(numberDisplayBase, { valuePattern })
     : numberDisplayBase;
@@ -141,11 +163,7 @@ export function createNumberControl(
     // decimalPlaces and valuePattern, so the formatter fills in the units itself.
     const pattern = valuePattern ?? null;
     const format = (log: number): string => {
-      const value = range.constrainValue(round(10 ** log));
-      const text =
-        options.significantFigures === undefined
-          ? toFixed(value, decimalPlaces)
-          : formatSignificant(value, options.significantFigures);
+      const text = formatValue(range.constrainValue(round(10 ** log)));
       return pattern ? StringUtils.fillIn(pattern.value, { value: text }) : text;
     };
     numberDisplayOptions = {
@@ -155,6 +173,17 @@ export function createNumberControl(
       numberFormatterDependencies: pattern ? [pattern] : [],
     };
   }
+
+  const spoken = options.accessibleValuePatterns;
+  const sliderOptions: NumberControlSliderOptions = spoken
+    ? {
+        pdomCreateAriaValueText: () => {
+          const text = formatValue(numberProperty.value);
+          return StringUtils.fillIn((Number(text) === 1 ? spoken.one : spoken.other).value, { value: text });
+        },
+        pdomDependencies: [spoken.one, spoken.other],
+      }
+    : {};
 
   return new NumberControl(
     titleProperty,
@@ -170,6 +199,7 @@ export function createNumberControl(
           maxWidth: 160,
         },
         numberDisplayOptions,
+        sliderOptions,
       },
       FLAT_ARROW_BUTTON_OPTIONS,
       options.numberControlOptions,

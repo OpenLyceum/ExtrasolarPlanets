@@ -9,7 +9,8 @@
 import { DerivedProperty, PatternStringProperty, type TReadOnlyProperty } from "scenerystack/axon";
 import { HBox, type Node, RichText, Text, VBox } from "scenerystack/scenery";
 import { PhetFont } from "scenerystack/scenery-phet";
-import { Checkbox, ComboBox, type ComboBoxItem } from "scenerystack/sun";
+import { Checkbox, ComboBox, type ComboBoxItem, TextPushButton } from "scenerystack/sun";
+import { FLAT_PUSH_BUTTON_OPTIONS } from "../../common/ExtrasolarPlanetsButtonOptions.js";
 import { ExtrasolarPlanetsPanel } from "../../common/ExtrasolarPlanetsPanel.js";
 import { createNumberControl } from "../../common/view/createNumberControl.js";
 import { formatSignificant } from "../../common/view/formatSignificant.js";
@@ -35,11 +36,15 @@ import type { RadialVelocityModel } from "../model/RadialVelocityModel.js";
 export class RadialVelocityControlPanel extends ExtrasolarPlanetsPanel {
   /** The interactive nodes, in tab order, for the ScreenView's pdomOrder. */
   public readonly controlsInOrder: Node[];
+  /** Sets the sliders back to the selected preset; enabled once one of them has moved away from it. */
+  public readonly restorePresetButton: TextPushButton;
 
   public constructor(model: RadialVelocityModel, listParent: Node) {
     const strings = StringManager.getInstance().getRadialVelocityStrings();
     const units = StringManager.getInstance().getUnitStrings();
+    const presetStrings = StringManager.getInstance().getPresetStrings();
     const controls = strings.controls;
+    const valueStrings = StringManager.getInstance().getA11yStrings().values;
     const a11yStrings = StringManager.getInstance().getRadialVelocityA11yStrings();
 
     // ── Preset combo box (selects a whole parameter set) ────────────────────────
@@ -59,6 +64,15 @@ export class RadialVelocityControlPanel extends ExtrasolarPlanetsPanel {
       listPosition: "below",
     });
 
+    const restorePresetButton = new TextPushButton(presetStrings.restoreStringProperty, {
+      ...FLAT_PUSH_BUTTON_OPTIONS,
+      font: new PhetFont(13),
+      maxTextWidth: 150,
+      enabledProperty: model.presetModifiedProperty,
+      accessibleHelpText: a11yStrings.helpText.restorePresetStringProperty,
+      listener: () => model.restorePreset(),
+    });
+
     const planetMassControl = createNumberControl(
       controls.planetMassStringProperty,
       model.planetMassProperty,
@@ -67,6 +81,10 @@ export class RadialVelocityControlPanel extends ExtrasolarPlanetsPanel {
         unitsProperty: units.mJupiterStringProperty,
         logarithmic: true,
         significantFigures: 3,
+        accessibleValuePatterns: {
+          one: valueStrings.oneJupiterMassPatternStringProperty,
+          other: valueStrings.jupiterMassesPatternStringProperty,
+        },
         accessibleHelpText: a11yStrings.helpText.planetMassStringProperty,
       },
     );
@@ -95,6 +113,10 @@ export class RadialVelocityControlPanel extends ExtrasolarPlanetsPanel {
         unitsProperty: units.mSunStringProperty,
         decimalPlaces: 2,
         delta: 0.01,
+        accessibleValuePatterns: {
+          one: valueStrings.oneSunMassPatternStringProperty,
+          other: valueStrings.sunMassesPatternStringProperty,
+        },
         accessibleHelpText: a11yStrings.helpText.starMassStringProperty,
       },
     );
@@ -120,11 +142,14 @@ export class RadialVelocityControlPanel extends ExtrasolarPlanetsPanel {
         accessibleHelpText: a11yStrings.helpText.longitudeStringProperty,
       },
     );
+    // As in Flash, these do nothing visible while the measurements are hidden, so they are disabled.
+    const measurementControlOptions = { enabledProperty: model.showSimulatedMeasurementsProperty };
     const noiseControl = createNumberControl(controls.noiseStringProperty, model.noiseProperty, RV_NOISE_RANGE, {
       unitsProperty: units.metersPerSecondStringProperty,
       logarithmic: true,
       significantFigures: 2,
       accessibleHelpText: a11yStrings.helpText.noiseStringProperty,
+      numberControlOptions: measurementControlOptions,
     });
     const numberControl = createNumberControl(
       controls.numberOfMeasurementsStringProperty,
@@ -134,6 +159,7 @@ export class RadialVelocityControlPanel extends ExtrasolarPlanetsPanel {
         decimalPlaces: 0,
         logarithmic: true,
         accessibleHelpText: a11yStrings.helpText.numberOfMeasurementsStringProperty,
+        numberControlOptions: measurementControlOptions,
       },
     );
     const animationSpeedControl = createNumberControl(
@@ -203,7 +229,11 @@ export class RadialVelocityControlPanel extends ExtrasolarPlanetsPanel {
     const makeGroup = (titleProperty: TReadOnlyProperty<string>, children: Node[]): VBox =>
       new VBox({ align: "left", spacing: 7, children: [groupTitle(titleProperty), ...children] });
 
-    const presetGroup = makeGroup(groups.presetStringProperty, [presetComboBox, animationSpeedControl]);
+    const presetGroup = makeGroup(groups.presetStringProperty, [
+      presetComboBox,
+      restorePresetButton,
+      animationSpeedControl,
+    ]);
     const planetGroup = makeGroup(groups.planetStringProperty, [planetMassControl, eccentricityControl]);
     const orbitGroup = makeGroup(groups.orbitStringProperty, [
       semimajorAxisControl,
@@ -235,10 +265,12 @@ export class RadialVelocityControlPanel extends ExtrasolarPlanetsPanel {
     });
 
     super(content);
+    this.restorePresetButton = restorePresetButton;
 
-    // Match visual column order: preset → animation speed → planet → orbit → star → measurements.
+    // Match visual column order: preset → restore → animation speed → planet → orbit → star → measurements.
     this.controlsInOrder = [
       presetComboBox,
+      restorePresetButton,
       animationSpeedControl,
       planetMassControl,
       eccentricityControl,

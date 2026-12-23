@@ -28,7 +28,7 @@ localized. Presets set orbital parameters only — not noise, measurement count,
 |---|---|---|
 | Primary signal | Semi-amplitude *K* (m/s) | Normalized flux dip |
 | Extra control | Show multiple orbit views | Planet radius (RJup) |
-| Default phase | 0 (periapsis) | 0.25 (mid-transit of Option A) |
+| Default phase | 0 (periapsis) | mid-transit (0.25 for Option A) |
 | Default preset | Option A | Option A |
 | Typical teaching focus | *K*, *P*, eccentricity in RV curve | Depth, duration, inclination ≈ 90° |
 
@@ -45,12 +45,12 @@ localized. Presets set orbital parameters only — not noise, measurement count,
 | Longitude (ω) | ω | degrees | 0–360 (UI label "Longitude") |
 | Orbital period | P | days (derived) | from Kepler's third law |
 | RV semi-amplitude | K | m/s | derived |
-| Systemic RV offset | v₀ | m/s | derived: *K·e·cos ω* |
+| Midpoint of the RV curve | v₀ | m/s | derived: *K·e·cos ω* |
 | Normalized flux (Transit) | F | — (1 = out of transit) | ≤ 1 |
 | Measurement noise σ | — | m/s (RV); dimensionless flux (Transit) | RV 1–100 (default 15); Transit 0.00001–0.2 (default 0.1) |
 | Number of measurements | — | — | RV 10–300 (default 150); Transit 5–250 (default 50) |
-| Orbital phase | φ | 0–1 (from periapsis) | animated; no phase slider in UI |
-| Animation speed | — | phase per frame (scaled by dt) | 0.00001–0.001 |
+| Orbital phase | φ | 0–1 (from periapsis) | phase slider or animation; on Transit, limited to the displayed window |
+| Animation speed | — | RV: phase per ms; Transit: fraction of the window per ms | 0.00001–0.001 (default RV 0.0005, 2 s per orbit; Transit 0.0002, 5 s per sweep) |
 
 Defaults are the Option A preset: M★ = 1 M☉, Mp = 1 MJup, Rp = 1 RJup, a = 1 AU, e = 0, i = 90°,
 ω = 0°. Planet mass, semimajor axis, planet radius, noise and the RV measurement count use
@@ -83,6 +83,9 @@ v₀ = K · e · cos ω
 v(ν) = K · cos(ω + ν) + v₀
 ```
 
+v₀ is part of the star's motion around the center of mass, not a systemic velocity: the center of
+mass is at rest here.
+
 The theoretical curve is sampled at 201 phases over φ ∈ [0, 1]. The Orbit Views show the star on
 the opposite side of the barycentre from the planet, displaced by the same mass ratio Mp/M★.
 
@@ -104,6 +107,7 @@ zooms onto the transit with a 15 % margin on each side (window width = duration 
 ±0.001-phase window around inferior conjunction (ν = 90° − ω) when there is no transit. A transit of a
 few hours in a year-long orbit would otherwise be a one-pixel spike. When parameters move the window,
 the phase keeps its relative position in it (mid-transit stays mid-transit), mirroring the Flash cursor.
+The phase slider and the animation move the planet across this window only; playing repeats the crossing.
 
 ### Host star
 
@@ -129,7 +133,8 @@ measurements draw uniform random **phase inside the displayed transit window**. 
   screen (1.899×10²⁷ kg on Radial Velocity, 1.8987×10²⁷ kg on Transit); RV *a₁*
   uses *Mp/M★* ratio as above (not full barycenter reduced mass).
 - Kepler solver tolerance is tighter than Flash (1×10⁻⁸ vs 1×10⁻³), same algorithm.
-- Changing a slider does **not** deselect the preset combo (PhET-style). Reset All restores all
+- Changing a slider does **not** deselect the preset combo (PhET-style); **Restore Preset** sets the sliders back
+  to its values. Reset All restores all
   properties including preset selection.
 
 ## References

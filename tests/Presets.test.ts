@@ -5,6 +5,7 @@
  *  - applying a preset sets only its parameter tuple (never noise/number/phase);
  *  - the initial model state matches Option A (preset #1);
  *  - reset() returns every parameter, including the selected preset, to Option A;
+ *  - restorePreset() undoes slider changes to the selected preset;
  *  - a startup preset (?rvPreset / ?transitPreset) becomes what reset() returns to.
  *
  * The numeric ground truth comes straight from RADIAL_VELOCITY_PRESETS /
@@ -158,6 +159,20 @@ describe("startup preset (?rvPreset / ?transitPreset)", () => {
     expect(model.longitudeProperty.value).toBe(hd.longitude);
   });
 
+  it("starts every Transit preset at mid-transit and resets back to it", () => {
+    for (const preset of TRANSIT_PRESETS) {
+      const model = new TransitModel(preset);
+      const { startPhase, durationPhase } = model.eclipseIntervalProperty.value;
+      const midTransit = (startPhase + durationPhase / 2) % 1;
+      expect(model.phaseProperty.value, preset.name).toBeCloseTo(midTransit, 9);
+
+      model.windowPhaseProperty.value = 0.9;
+      model.longitudeProperty.value = 200;
+      model.reset();
+      expect(model.phaseProperty.value, preset.name).toBeCloseTo(midTransit, 9);
+    }
+  });
+
   it("starts the Transit model on the given preset and resets back to it", () => {
     const hd = tPreset(5); // HD 209458 b
     const model = new TransitModel(hd);
@@ -169,5 +184,35 @@ describe("startup preset (?rvPreset / ?transitPreset)", () => {
     expect(model.presetProperty.value).toBe(hd);
     expect(model.planetRadiusProperty.value).toBe(hd.planetRadius);
     expect(model.semimajorAxisProperty.value).toBe(hd.separation);
+  });
+});
+
+describe("restoring the selected preset", () => {
+  for (const [name, create] of [
+    ["RadialVelocityModel", () => new RadialVelocityModel()],
+    ["TransitModel", () => new TransitModel()],
+  ] as const) {
+    it(`${name} notices a slider change and undoes it`, () => {
+      const model = create();
+      expect(model.presetModifiedProperty.value).toBe(false);
+      model.starMassProperty.value = 1.6;
+      expect(model.presetModifiedProperty.value).toBe(true);
+      model.restorePreset();
+      expect(model.starMassProperty.value).toBe(1);
+      expect(model.presetModifiedProperty.value).toBe(false);
+    });
+  }
+
+  it("reports no change right after any preset is chosen", () => {
+    const rv = new RadialVelocityModel();
+    for (const preset of RADIAL_VELOCITY_PRESETS) {
+      rv.presetProperty.value = preset;
+      expect(rv.presetModifiedProperty.value, preset.name).toBe(false);
+    }
+    const transit = new TransitModel();
+    for (const preset of TRANSIT_PRESETS) {
+      transit.presetProperty.value = preset;
+      expect(transit.presetModifiedProperty.value, preset.name).toBe(false);
+    }
   });
 });

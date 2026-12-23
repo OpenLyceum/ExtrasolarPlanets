@@ -11,7 +11,8 @@ import { DerivedProperty, PatternStringProperty, type TReadOnlyProperty } from "
 import { StringUtils } from "scenerystack/phetcommon";
 import { HBox, type Node, RichText, Text, VBox } from "scenerystack/scenery";
 import { PhetFont } from "scenerystack/scenery-phet";
-import { Checkbox, ComboBox, type ComboBoxItem } from "scenerystack/sun";
+import { Checkbox, ComboBox, type ComboBoxItem, TextPushButton } from "scenerystack/sun";
+import { FLAT_PUSH_BUTTON_OPTIONS } from "../../common/ExtrasolarPlanetsButtonOptions.js";
 import { ExtrasolarPlanetsPanel } from "../../common/ExtrasolarPlanetsPanel.js";
 import { createNumberControl } from "../../common/view/createNumberControl.js";
 import { formatSignificant } from "../../common/view/formatSignificant.js";
@@ -38,11 +39,15 @@ import type { TransitModel } from "../model/TransitModel.js";
 export class TransitControlPanel extends ExtrasolarPlanetsPanel {
   /** The interactive nodes, in tab order, for the ScreenView's pdomOrder. */
   public readonly controlsInOrder: Node[];
+  /** Sets the sliders back to the selected preset; enabled once one of them has moved away from it. */
+  public readonly restorePresetButton: TextPushButton;
 
   public constructor(model: TransitModel, listParent: Node) {
     const strings = StringManager.getInstance().getTransitStrings();
     const units = StringManager.getInstance().getUnitStrings();
+    const presetStrings = StringManager.getInstance().getPresetStrings();
     const controls = strings.controls;
+    const valueStrings = StringManager.getInstance().getA11yStrings().values;
     const a11yStrings = StringManager.getInstance().getTransitA11yStrings();
 
     // ── Preset combo box (selects a whole parameter set) ────────────────────────
@@ -62,11 +67,28 @@ export class TransitControlPanel extends ExtrasolarPlanetsPanel {
       listPosition: "below",
     });
 
+    const restorePresetButton = new TextPushButton(presetStrings.restoreStringProperty, {
+      ...FLAT_PUSH_BUTTON_OPTIONS,
+      font: new PhetFont(13),
+      maxTextWidth: 150,
+      enabledProperty: model.presetModifiedProperty,
+      accessibleHelpText: a11yStrings.helpText.restorePresetStringProperty,
+      listener: () => model.restorePreset(),
+    });
+
     const planetMassControl = createNumberControl(
       controls.planetMassStringProperty,
       model.planetMassProperty,
       TRANSIT_PLANET_MASS_RANGE,
-      { unitsProperty: units.mJupiterStringProperty, logarithmic: true, significantFigures: 3 },
+      {
+        unitsProperty: units.mJupiterStringProperty,
+        logarithmic: true,
+        significantFigures: 3,
+        accessibleValuePatterns: {
+          one: valueStrings.oneJupiterMassPatternStringProperty,
+          other: valueStrings.jupiterMassesPatternStringProperty,
+        },
+      },
     );
     const planetRadiusControl = createNumberControl(
       controls.planetRadiusStringProperty,
@@ -76,6 +98,10 @@ export class TransitControlPanel extends ExtrasolarPlanetsPanel {
         unitsProperty: units.rJupiterStringProperty,
         logarithmic: true,
         significantFigures: 3,
+        accessibleValuePatterns: {
+          one: valueStrings.oneJupiterRadiusPatternStringProperty,
+          other: valueStrings.jupiterRadiiPatternStringProperty,
+        },
         accessibleHelpText: a11yStrings.helpText.planetRadiusStringProperty,
       },
     );
@@ -87,6 +113,10 @@ export class TransitControlPanel extends ExtrasolarPlanetsPanel {
         unitsProperty: units.mSunStringProperty,
         decimalPlaces: 2,
         delta: 0.01,
+        accessibleValuePatterns: {
+          one: valueStrings.oneSunMassPatternStringProperty,
+          other: valueStrings.sunMassesPatternStringProperty,
+        },
         accessibleHelpText: a11yStrings.helpText.starMassStringProperty,
       },
     );
@@ -113,7 +143,7 @@ export class TransitControlPanel extends ExtrasolarPlanetsPanel {
       TRANSIT_INCLINATION_RANGE,
       {
         unitsProperty: units.degreesStringProperty,
-        decimalPlaces: 1,
+        decimalPlaces: 3, // as in Flash: preset inclinations have three decimals
         delta: 0.1,
         accessibleHelpText: a11yStrings.helpText.inclinationStringProperty,
       },
@@ -129,16 +159,19 @@ export class TransitControlPanel extends ExtrasolarPlanetsPanel {
         accessibleHelpText: a11yStrings.helpText.longitudeStringProperty,
       },
     );
+    // As in Flash, these do nothing visible while the measurements are hidden, so they are disabled.
+    const measurementControlOptions = { enabledProperty: model.showSimulatedMeasurementsProperty };
     const noiseControl = createNumberControl(controls.noiseStringProperty, model.noiseProperty, TRANSIT_NOISE_RANGE, {
       logarithmic: true,
       significantFigures: 2,
       accessibleHelpText: a11yStrings.helpText.noiseStringProperty,
+      numberControlOptions: measurementControlOptions,
     });
     const numberControl = createNumberControl(
       controls.numberOfMeasurementsStringProperty,
       model.numberOfMeasurementsProperty,
       TRANSIT_NUMBER_OF_MEASUREMENTS_RANGE,
-      { decimalPlaces: 0, delta: 1 },
+      { decimalPlaces: 0, delta: 1, numberControlOptions: measurementControlOptions },
     );
     const animationSpeedControl = createNumberControl(
       controls.animationSpeedStringProperty,
@@ -219,7 +252,11 @@ export class TransitControlPanel extends ExtrasolarPlanetsPanel {
     const makeGroup = (titleProperty: TReadOnlyProperty<string>, children: Node[]): VBox =>
       new VBox({ align: "left", spacing: 7, children: [groupTitle(titleProperty), ...children] });
 
-    const presetGroup = makeGroup(groups.presetStringProperty, [presetComboBox, animationSpeedControl]);
+    const presetGroup = makeGroup(groups.presetStringProperty, [
+      presetComboBox,
+      restorePresetButton,
+      animationSpeedControl,
+    ]);
     const planetGroup = makeGroup(groups.planetStringProperty, [
       planetMassControl,
       planetRadiusControl,
@@ -259,10 +296,12 @@ export class TransitControlPanel extends ExtrasolarPlanetsPanel {
     });
 
     super(content);
+    this.restorePresetButton = restorePresetButton;
 
-    // Match visual column order: preset → animation speed → planet → orbit → star → measurements.
+    // Match visual column order: preset → restore → animation speed → planet → orbit → star → measurements.
     this.controlsInOrder = [
       presetComboBox,
+      restorePresetButton,
       animationSpeedControl,
       planetMassControl,
       planetRadiusControl,

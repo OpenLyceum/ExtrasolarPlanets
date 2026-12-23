@@ -112,11 +112,15 @@ export function phaseFromTrueAnomaly(trueAnomaly: number, eccentricity: number):
   return (((meanAnomaly / (2 * Math.PI)) % 1) + 1) % 1;
 }
 
+/** |sin i| below this is rounding error, e.g. Math.sin(Math.PI) ≈ 1.2e-16. */
+const FACE_ON_SINE_TOLERANCE = 1e-12;
+
 /**
  * Radial-velocity semi-amplitude K (m/s):
  *   K = (2π / P) · a₁ · sin i / √(1 − e²)
  * where a₁ is the star's semi-major axis about the barycentre.
  * Flash: `K = 6.283185307179586 / P * a1 * Math.sin(i) / Math.sqrt(1 - e*e)`.
+ * A face-on orbit (i = 0 or π) gives exactly 0.
  */
 export function radialVelocityAmplitude(
   periodSeconds: number,
@@ -124,15 +128,21 @@ export function radialVelocityAmplitude(
   inclinationRad: number,
   eccentricity: number,
 ): number {
+  const sinInclination = Math.sin(inclinationRad);
+  if (Math.abs(sinInclination) < FACE_ON_SINE_TOLERANCE) {
+    return 0;
+  }
   return (
-    (((2 * Math.PI) / periodSeconds) * starSemiMajorAxisM * Math.sin(inclinationRad)) /
-    Math.sqrt(1 - eccentricity * eccentricity)
+    (((2 * Math.PI) / periodSeconds) * starSemiMajorAxisM * sinInclination) / Math.sqrt(1 - eccentricity * eccentricity)
   );
 }
 
 /**
- * Systemic (centre-of-mass) radial velocity offset:
+ * Constant term of the star's orbital radial velocity, i.e. the midpoint between
+ * the curve's extremes:
  *   v_center = K · e · cos ω
+ * It is part of the star's motion around the centre of mass, not a systemic
+ * velocity: the system's centre of mass is at rest here.
  * Flash: `centerVelocity = K * e * Math.cos(argument)`.
  */
 export function centerVelocity(amplitude: number, eccentricity: number, argumentRad: number): number {

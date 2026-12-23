@@ -9,9 +9,9 @@
  *
  * The view is scaled by the stellar radius (star disk = `TRANSIT_STAR_VIEW_RADIUS`
  * px), so the planet's apparent size and chord offset are physically faithful:
- * a hot Jupiter crosses as a visible disk at the impact-parameter height, while
- * the planet spends the rest of the (vastly larger) orbit off-screen — exactly
- * as in the Flash original.
+ * a hot Jupiter crosses as a visible disk at the impact-parameter height. The
+ * model keeps the phase inside the light curve's window, so the rest of the
+ * (vastly larger) orbit is not shown — exactly as in the Flash original.
  *
  * The planet's sky position (metres, relative to the star centre) is:
  *   X = r · cos(ν + ω)
@@ -45,7 +45,7 @@ export class TransitVisualizationNode extends Node {
   /** The interactive nodes (none yet — the view is decorative) for pdomOrder. */
   public readonly controlsInOrder: Node[] = [];
 
-  public constructor(model: TransitModel, viewSize: number) {
+  public constructor(model: Pick<TransitModel, "phaseProperty" | "transitSystemProperty">, viewSize: number) {
     super();
 
     const VIEW_SIZE = viewSize;

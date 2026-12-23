@@ -17,7 +17,7 @@
  * The preset combo box / time control (M5) arrive later.
  */
 
-import { Multilink, type TReadOnlyProperty } from "scenerystack/axon";
+import { Multilink } from "scenerystack/axon";
 import {
   AxisLine,
   ChartRectangle,
@@ -40,6 +40,7 @@ import {
   formatTickValue,
   niceStep,
 } from "../../common/view/chartUtils.js";
+import { createChartTitles } from "../../common/view/createChartTitles.js";
 import ExtrasolarPlanetsColors from "../../ExtrasolarPlanetsColors.js";
 import {
   CHART_NOISE_MARGIN_SIGMAS,
@@ -54,13 +55,12 @@ import type { RadialVelocityModel } from "../model/RadialVelocityModel.js";
 const PHASE_AXIS_SPACING = 0.25; // ticks at 0, 0.25, 0.5, 0.75, 1
 /** Half-height (m/s) of the y-window used when the curve is essentially flat. */
 const FLAT_HALF_WINDOW_MPS = 12;
-/** Room for the y-axis tick labels to the left of the plotting area. */
-const CHART_LEFT_PADDING = 48;
+/** Room for the y-axis title and tick labels to the left of the plotting area. */
+const CHART_LEFT_PADDING = 66;
 /** Room for the chart title above the plotting area. */
 const CHART_TOP_PADDING = 28;
 
 const TICK_LABEL_FONT = new PhetFont(12);
-const TITLE_FONT = new PhetFont(14);
 
 /** Format a phase tick (0, 0.25, 0.5, 0.75, 1) without trailing zeros. */
 function formatPhase(value: number): string {
@@ -163,15 +163,15 @@ export class RadialVelocityChartNode extends Node {
       children: [clippedLayer, xTicks, yTicks, xLabels, yLabels],
     });
 
-    // ── Title ──────────────────────────────────────────────────────────────────
-    const title = new Text(chartStrings.titleStringProperty as TReadOnlyProperty<string>, {
-      font: TITLE_FONT,
-      fill: ExtrasolarPlanetsColors.chartTickColorProperty,
+    const titlesNode = createChartTitles({
+      titleProperty: chartStrings.titleStringProperty,
+      xAxisProperty: chartStrings.xAxisStringProperty,
+      yAxisProperty: chartStrings.yAxisStringProperty,
+      plotLeft: CHART_LEFT_PADDING,
+      plotTop: CHART_TOP_PADDING,
     });
-    title.centerX = CHART_LEFT_PADDING + CHART_VIEW_WIDTH / 2;
-    title.top = 0;
 
-    super({ children: [title, chartLayer] });
+    super({ children: [titlesNode, chartLayer] });
 
     // ── Live updates: redraw the curve + rescale the y-axis when physics changes
     // Do not write modelYRange from a nested changedEmitter / Property notify: that

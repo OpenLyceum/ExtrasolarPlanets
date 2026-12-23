@@ -56,6 +56,9 @@ export const AU_M = 1.49598e11;
 /** Seconds in one day. */
 export const SECONDS_PER_DAY = 86400;
 
+/** Milliseconds in one second (animation speeds are in phase per millisecond). */
+export const MS_PER_SECOND = 1000;
+
 /** 4·π², precomputed to the exact Flash literal used in Kepler's third law. */
 export const FOUR_PI_SQUARED = 39.47841760435743;
 
@@ -116,9 +119,9 @@ export const RV_NOISE_DEFAULT = 15;
 /**
  * Velocity-noise value used for the chart's y-axis margin when simulated
  * measurements are hidden — the RV analogue of the transit `noMeasurementsNoise`
- * (see below). Zero means "no extra margin, the theoretical curve fills the
- * view", matching the port's prior behaviour when scatter is off. The Flash RV
- * sim's exact hidden-state value is unverified against the decompiled source.
+ * (see below). The Flash value is 0.1 m/s. The port deliberately uses 0 ("no
+ * extra margin") so that the curve of an Earth-mass planet (K ≈ 0.09 m/s) still
+ * fills the view.
  */
 export const RV_NO_MEASUREMENTS_NOISE = 0; // m/s
 
@@ -128,6 +131,11 @@ export const RV_NUMBER_OF_MEASUREMENTS_DEFAULT = 150;
 export const RV_PHASE_RANGE = new Range(0, 1);
 export const RV_PHASE_DEFAULT = 0;
 
+/**
+ * Orbital phase per millisecond of play, as in Flash (which multiplies the
+ * slider value by `getTimer()` differences): one orbit takes 2 s at the default
+ * speed, 1 s at the fastest and 100 s at the slowest.
+ */
 export const RV_ANIMATION_SPEED_RANGE = new Range(0.00001, 0.001);
 export const RV_ANIMATION_SPEED_DEFAULT = 0.0005;
 
@@ -156,10 +164,10 @@ export const TRANSIT_INCLINATION_DEFAULT = 90;
 export const TRANSIT_LONGITUDE_RANGE = new Range(0, 360); // degrees
 export const TRANSIT_LONGITUDE_DEFAULT = 0;
 
-export const TRANSIT_PHASE_RANGE = new Range(0, 1);
-// Mid-transit for Option A (e = 0, ω = 0 ⇒ transit at ν = 90°, phase 0.25 from
-// periapsis) — the Flash cursor starts in the middle of the eclipse window.
-export const TRANSIT_PHASE_DEFAULT = 0.25;
+/** Position in the light curve's phase window: 0 is its left edge, 1 its right edge. */
+export const TRANSIT_WINDOW_PHASE_RANGE = new Range(0, 1);
+// Mid-transit — the Flash cursor starts in the middle of the eclipse window.
+export const TRANSIT_WINDOW_PHASE_DEFAULT = 0.5;
 
 export const TRANSIT_NOISE_RANGE = new Range(0.00001, 0.2);
 export const TRANSIT_NOISE_DEFAULT = 0.1;
@@ -167,8 +175,14 @@ export const TRANSIT_NOISE_DEFAULT = 0.1;
 export const TRANSIT_NUMBER_OF_MEASUREMENTS_RANGE = new Range(5, 250);
 export const TRANSIT_NUMBER_OF_MEASUREMENTS_DEFAULT = 50;
 
+/**
+ * Fraction of the light curve's phase window per millisecond of play. The Flash
+ * transit simulator had no animation, so this rate is the port's own: it has the
+ * same scale as the RV screen, but one sweep of the window takes 5 s by default
+ * so that the crossing can be followed.
+ */
 export const TRANSIT_ANIMATION_SPEED_RANGE = new Range(0.00001, 0.001);
-export const TRANSIT_ANIMATION_SPEED_DEFAULT = 0.0005;
+export const TRANSIT_ANIMATION_SPEED_DEFAULT = 0.0002;
 
 /**
  * Flux-noise value fed to the chart's y-axis margin when measurements are hidden
@@ -415,6 +429,7 @@ ExtrasolarPlanetsNamespace.register("ExtrasolarPlanetsConstants", {
   R_SUN_M,
   AU_M,
   SECONDS_PER_DAY,
+  MS_PER_SECOND,
   FOUR_PI_SQUARED,
   RV_M_JUP_KG,
   TRANSIT_M_JUP_KG,

@@ -20,7 +20,14 @@ import {
   trueToEccentricAnomaly,
   trueToMeanAnomaly,
 } from "../src/common/OrbitalMechanics.js";
-import { AU_M, M_SUN_KG, RV_M_JUP_KG, SECONDS_PER_DAY } from "../src/ExtrasolarPlanetsConstants.js";
+import {
+  AU_M,
+  M_SUN_KG,
+  RADIAL_VELOCITY_PRESETS,
+  RV_M_JUP_KG,
+  SECONDS_PER_DAY,
+} from "../src/ExtrasolarPlanetsConstants.js";
+import { RadialVelocityModel } from "../src/radial-velocity/model/RadialVelocityModel.js";
 
 const TWO_PI: number = 2 * Math.PI;
 
@@ -100,11 +107,36 @@ describe("radial velocity amplitude / center velocity", () => {
     const tilted = radialVelocityAmplitude(P, a1, Math.PI / 6, 0);
     expect(edgeOn).toBeGreaterThan(0);
     expect(tilted).toBeCloseTo(edgeOn * Math.sin(Math.PI / 6), 9);
-    expect(radialVelocityAmplitude(P, a1, 0, 0)).toBeCloseTo(0, 12);
+    expect(radialVelocityAmplitude(P, a1, 0, 0)).toBe(0);
+    expect(radialVelocityAmplitude(P, a1, Math.PI, 0)).toBe(0); // not Math.sin(Math.PI) ≈ 1e-16
   });
 
   it("center velocity is zero for circular orbits and K·e·cosω otherwise", () => {
     expect(centerVelocity(50, 0, 1.2)).toBe(0);
     expect(centerVelocity(50, 0.4, 0)).toBeCloseTo(20, 9);
+  });
+});
+
+describe("RadialVelocityModel theoretical curve", () => {
+  it("is the time derivative of the star's line-of-sight position", () => {
+    for (const preset of RADIAL_VELOCITY_PRESETS) {
+      const { starMass, planetMass, eccentricity: e, separation, inclination, longitude } = preset;
+      const model = new RadialVelocityModel(preset);
+      const periodS = keplerPeriodSeconds(starMass * M_SUN_KG + planetMass * RV_M_JUP_KG, separation * AU_M);
+      const starAxisM = ((planetMass * RV_M_JUP_KG) / (starMass * M_SUN_KG)) * separation * AU_M;
+      const omega = (longitude * Math.PI) / 180;
+      const depth = (phase: number): number => {
+        const nu = meanToTrueAnomaly(phase * TWO_PI, e);
+        const r = (starAxisM * (1 - e * e)) / (1 + e * Math.cos(nu));
+        return r * Math.sin(omega + nu) * Math.sin((inclination * Math.PI) / 180);
+      };
+      const h = 1e-4;
+      for (const { x: phase, y: velocity } of model.theoreticalCurveProperty.value) {
+        const expected = (depth(phase + h) - depth(phase - h)) / (2 * h * periodS);
+        expect(Math.abs(velocity - expected), `${preset.name} at phase ${phase}`).toBeLessThan(
+          1e-4 * model.amplitudeProperty.value,
+        );
+      }
+    }
   });
 });

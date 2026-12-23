@@ -135,6 +135,18 @@ describe("computeCurveYRange with a noise margin", () => {
     expect(withMargin.min).toBeLessThan(1 - 3 * sigma);
   });
 
+  it("keeps the ± flat window for a flat curve with only the hidden-measurements margin", () => {
+    const flat = [new Vector2(0, 1), new Vector2(1, 1)];
+    const range = computeCurveYRange(flat, 0.01, 3e-5);
+    expect(range.min).toBeCloseTo(0.99, 10);
+    expect(range.max).toBeCloseTo(1.01, 10);
+  });
+
+  it("still zooms onto a very shallow dip", () => {
+    const range = computeCurveYRange(dipCurve(1e-5), 0.01, 3e-5);
+    expect(range.getLength()).toBeLessThan(1e-4);
+  });
+
   it("is a no-op for a zero or negative margin (prior behaviour preserved)", () => {
     const base = computeCurveYRange(dipCurve(0.1), 0.01);
     const zero = computeCurveYRange(dipCurve(0.1), 0.01, 0);

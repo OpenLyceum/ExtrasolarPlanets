@@ -80,6 +80,9 @@ export function applyChartRescale(
   }
 }
 
+/** A curve whose extent is below this fraction of the flat window is flat up to rounding error. */
+const FLAT_CURVE_TOLERANCE = 1e-9;
+
 /**
  * Y-axis `Range` for a sampled curve. The actual min/max of the data is first
  * expanded by `noiseMargin` (in model-y units) on each side so that simulated
@@ -90,10 +93,10 @@ export function applyChartRescale(
  * noise-widened extent is then padded by a further 10 % so the data never touches
  * the frame.
  *
- * Perfectly (or near-) flat curves with no noise margin — e.g. a non-transiting
- * geometry where flux is 1 everywhere, or a vanishing-mass planet where K → 0 —
- * collapse to a symmetric window of `flatHalfWindow` around the centre so the
- * chart never degenerates to a line.
+ * A flat curve — e.g. a non-transiting geometry where flux is 1 everywhere, or a
+ * face-on orbit where K = 0 — gets a symmetric window of at least `flatHalfWindow`
+ * around the centre, more if the noise margin needs it. So does a near-flat curve
+ * with no margin (a vanishing-mass planet), so the chart never degenerates to a line.
  *
  * @param curve - the sampled (phase, y) theoretical curve
  * @param flatHalfWindow - half-height of the fallback window for a flat curve
@@ -116,6 +119,8 @@ export function computeCurveYRange(curve: readonly Vector2[], flatHalfWindow: nu
     return new Range(-flatHalfWindow, flatHalfWindow);
   }
 
+  const isFlat = max - min <= flatHalfWindow * FLAT_CURVE_TOLERANCE;
+
   // Widen for the measurement scatter before deciding flat-vs-padded.
   const margin = Number.isFinite(noiseMargin) && noiseMargin > 0 ? noiseMargin : 0;
   min -= margin;
@@ -123,10 +128,11 @@ export function computeCurveYRange(curve: readonly Vector2[], flatHalfWindow: nu
 
   const span = max - min;
   const center = (max + min) / 2;
-  if (span < flatHalfWindow * 2e-3) {
-    return new Range(center - flatHalfWindow, center + flatHalfWindow);
+  const pad = span * 0.1;
+  if (isFlat || span < flatHalfWindow * 2e-3) {
+    const halfWindow = Math.max(flatHalfWindow, span / 2 + pad);
+    return new Range(center - halfWindow, center + halfWindow);
   }
 
-  const pad = span * 0.1;
   return new Range(min - pad, max + pad);
 }

@@ -7,7 +7,7 @@
  * the transit plus 15 % margins (TransitModel.chartPhaseWindowProperty), so a
  * hours-long transit in a year-long orbit is a readable dip, not a hairline.
  * It draws the theoretical flux curve as a `LinePlot` and a vertical phase
- * indicator that tracks `phaseProperty`.
+ * indicator that tracks `windowPhaseProperty`.
  *
  * Because the transit dip is shallow (typically 1–2 %) the y-axis auto-scales
  * tightly around the curve (±10 % of the dip), collapsing to a small ±1 % window
@@ -15,7 +15,7 @@
  * line and not a degenerate sliver. A horizontal reference line marks flux = 1.
  */
 
-import { Multilink, type TReadOnlyProperty } from "scenerystack/axon";
+import { Multilink } from "scenerystack/axon";
 import {
   AxisLine,
   ChartRectangle,
@@ -38,6 +38,7 @@ import {
   formatTickValue,
   niceStep,
 } from "../../common/view/chartUtils.js";
+import { createChartTitles } from "../../common/view/createChartTitles.js";
 import ExtrasolarPlanetsColors from "../../ExtrasolarPlanetsColors.js";
 import {
   CHART_NOISE_MARGIN_SIGMAS,
@@ -54,20 +55,28 @@ import type { TransitModel } from "../model/TransitModel.js";
 const PHASE_AXIS_DIVISIONS = 4;
 /** Half-height (flux) of the y-window used when there is no transit (flat @ 1). */
 const FLAT_HALF_WINDOW_FLUX = 0.01;
-/** Room for the y-axis tick labels to the left of the plotting area. */
-const CHART_LEFT_PADDING = 54;
+/** Room for the y-axis title and tick labels to the left of the plotting area. */
+const CHART_LEFT_PADDING = 72;
 /** Room for the chart title above the plotting area. */
 const CHART_TOP_PADDING = 28;
 /** Vertical position (px from top of plotting area) of the eclipse-duration arrow. */
 const DURATION_ARROW_Y = 16;
 
 const TICK_LABEL_FONT = new PhetFont(12);
-const TITLE_FONT = new PhetFont(14);
 
 /** Phase tick label: the unwrapped axis value shown as a phase in [0, 1). */
 function createPhaseLabel(decimals: number): (value: number) => Text {
   return (value) =>
     new Text(formatTickValue(wrapPhase(Number(toFixed(value, decimals))), decimals), {
+      font: TICK_LABEL_FONT,
+      fill: ExtrasolarPlanetsColors.chartTickColorProperty,
+    });
+}
+
+/** Flux tick label with a fixed number of decimals. */
+function createFluxLabel(decimals: number): (value: number) => Text {
+  return (value) =>
+    new Text(formatTickValue(value, decimals), {
       font: TICK_LABEL_FONT,
       fill: ExtrasolarPlanetsColors.chartTickColorProperty,
     });
@@ -80,6 +89,7 @@ export class TransitChartNode extends Node {
     // ── Chart transform + frame ────────────────────────────────────────────────
     const initialWindow = model.chartPhaseWindowProperty.value;
     const initialXStep = niceStep(initialWindow.getLength(), PHASE_AXIS_DIVISIONS);
+    const initialYStep = niceStep(2 * FLAT_HALF_WINDOW_FLUX);
     const chartTransform = new ChartTransform({
       viewWidth: CHART_VIEW_WIDTH,
       viewHeight: CHART_VIEW_HEIGHT,
@@ -96,7 +106,7 @@ export class TransitChartNode extends Node {
     const xGrid = new GridLineSet(chartTransform, Orientation.HORIZONTAL, initialXStep, {
       stroke: ExtrasolarPlanetsColors.chartGridColorProperty,
     });
-    const yGrid = new GridLineSet(chartTransform, Orientation.VERTICAL, niceStep(2 * FLAT_HALF_WINDOW_FLUX), {
+    const yGrid = new GridLineSet(chartTransform, Orientation.VERTICAL, initialYStep, {
       stroke: ExtrasolarPlanetsColors.chartGridColorProperty,
     });
 
@@ -105,7 +115,7 @@ export class TransitChartNode extends Node {
       stroke: ExtrasolarPlanetsColors.chartTickColorProperty,
       extent: 6,
     });
-    const yTicks = new TickMarkSet(chartTransform, Orientation.VERTICAL, niceStep(2 * FLAT_HALF_WINDOW_FLUX), {
+    const yTicks = new TickMarkSet(chartTransform, Orientation.VERTICAL, initialYStep, {
       edge: "min",
       stroke: ExtrasolarPlanetsColors.chartTickColorProperty,
       extent: 6,
@@ -116,14 +126,10 @@ export class TransitChartNode extends Node {
       extent: 6,
       createLabel: createPhaseLabel(decimalPlacesForStep(initialXStep)),
     });
-    const yLabels = new TickLabelSet(chartTransform, Orientation.VERTICAL, niceStep(2 * FLAT_HALF_WINDOW_FLUX), {
+    const yLabels = new TickLabelSet(chartTransform, Orientation.VERTICAL, initialYStep, {
       edge: "min",
       extent: 6,
-      createLabel: (value) =>
-        new Text(formatTickValue(value, 2), {
-          font: TICK_LABEL_FONT,
-          fill: ExtrasolarPlanetsColors.chartTickColorProperty,
-        }),
+      createLabel: createFluxLabel(decimalPlacesForStep(initialYStep)),
     });
 
     // Flux = 1 baseline reference (the unocculted level).
@@ -148,22 +154,16 @@ export class TransitChartNode extends Node {
     model.showSimulatedMeasurementsProperty.link((visible) => measurementPlot.setVisible(visible));
     model.measurementsProperty.link((points) => measurementPlot.setDataSet(points));
 
-    // ── Phase indicator (vertical cursor at the current orbital phase) ─────────
+    // ── Phase indicator (vertical cursor at the current position in the window) ─
     const phaseIndicator = new Line(0, 0, 0, CHART_VIEW_HEIGHT, {
       stroke: ExtrasolarPlanetsColors.phaseIndicatorColorProperty,
       lineWidth: 2,
     });
-    // Shown only while the orbital phase lies inside the displayed window.
-    const updatePhaseIndicator = (): void => {
-      const unwrapped = unwrapPhaseIntoWindow(model.phaseProperty.value, chartTransform.modelXRange);
-      phaseIndicator.visible = unwrapped !== null;
-      if (unwrapped !== null) {
-        const viewX = chartTransform.modelToViewX(unwrapped);
-        phaseIndicator.setLine(viewX, 0, viewX, CHART_VIEW_HEIGHT);
-      }
-    };
-    model.phaseProperty.link(updatePhaseIndicator);
-    chartTransform.changedEmitter.addListener(updatePhaseIndicator);
+    // The x-axis spans exactly the phase window, so the position maps straight to the plot width.
+    model.windowPhaseProperty.link((windowPhase) => {
+      const viewX = windowPhase * CHART_VIEW_WIDTH;
+      phaseIndicator.setLine(viewX, 0, viewX, CHART_VIEW_HEIGHT);
+    });
 
     // ── Eclipse-duration arrow (spans first→last contact of the transit) ────────
     // Double-headed, near the top of the plot. Hidden for non-transiting systems
@@ -201,15 +201,15 @@ export class TransitChartNode extends Node {
       children: [clippedLayer, xTicks, yTicks, xLabels, yLabels],
     });
 
-    // ── Title ──────────────────────────────────────────────────────────────────
-    const title = new Text(chartStrings.titleStringProperty as TReadOnlyProperty<string>, {
-      font: TITLE_FONT,
-      fill: ExtrasolarPlanetsColors.chartTickColorProperty,
+    const titlesNode = createChartTitles({
+      titleProperty: chartStrings.titleStringProperty,
+      xAxisProperty: chartStrings.xAxisStringProperty,
+      yAxisProperty: chartStrings.yAxisStringProperty,
+      plotLeft: CHART_LEFT_PADDING,
+      plotTop: CHART_TOP_PADDING,
     });
-    title.centerX = CHART_LEFT_PADDING + CHART_VIEW_WIDTH / 2;
-    title.top = 0;
 
-    super({ children: [title, chartLayer] });
+    super({ children: [titlesNode, chartLayer] });
 
     // ── Live updates: redraw the curve + rescale the y-axis when physics changes
     // Do not write modelYRange from a nested changedEmitter / Property notify: that
@@ -222,7 +222,6 @@ export class TransitChartNode extends Node {
       yAxisBusy = true;
       try {
         const step = niceStep(yRange.max - yRange.min);
-        const decimals = decimalPlacesForStep(step);
         const spacingChanged = step !== yLabels.getSpacing();
         applyChartRescale(
           chartTransform.modelYRange.getLength(),
@@ -236,13 +235,7 @@ export class TransitChartNode extends Node {
         );
         // setCreateLabel always rebuilds every label; only do that when formatting changes.
         if (spacingChanged) {
-          yLabels.setCreateLabel(
-            (value) =>
-              new Text(formatTickValue(value, decimals), {
-                font: TICK_LABEL_FONT,
-                fill: ExtrasolarPlanetsColors.chartTickColorProperty,
-              }),
-          );
+          yLabels.setCreateLabel(createFluxLabel(decimalPlacesForStep(step)));
         }
       } finally {
         yAxisBusy = false;
