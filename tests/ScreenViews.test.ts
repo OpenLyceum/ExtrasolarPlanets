@@ -9,12 +9,14 @@
 import { enableAssert } from "scenerystack/assert";
 import { StringProperty } from "scenerystack/axon";
 import { TickLabelSet } from "scenerystack/bamboo";
-import { type Node, Text } from "scenerystack/scenery";
+import { type Node, RichText, Text } from "scenerystack/scenery";
 import { NumberControl } from "scenerystack/scenery-phet";
+import { ScreenSummaryContent } from "scenerystack/sim";
 import { Tandem } from "scenerystack/tandem";
 import { describe, expect, it } from "vitest";
 import ExtrasolarPlanetsColors from "../src/ExtrasolarPlanetsColors.js";
 import { TRANSIT_PRESETS } from "../src/ExtrasolarPlanetsConstants.js";
+import { ExtrasolarPlanetsPreferencesModel } from "../src/preferences/ExtrasolarPlanetsPreferencesModel.js";
 import { RadialVelocityScreen } from "../src/radial-velocity/RadialVelocityScreen.js";
 import { TransitModel } from "../src/transit/model/TransitModel.js";
 import { TransitScreen } from "../src/transit/TransitScreen.js";
@@ -24,10 +26,26 @@ function findAll<T extends Node>(node: Node, type: abstract new (...args: never[
   return [...(node instanceof type ? [node] : []), ...node.children.flatMap((child) => findAll(child, type))];
 }
 
+/** Whether a node is visible within a view. (joist hides the view itself until its screen is selected.) */
+function isShown(node: Node | null, view: Node): boolean {
+  return node === null || node === view || (node.visible && isShown(node.getParent(), view));
+}
+
+/** The live paragraph of the screen summary. */
+function currentDetails(view: Node): string {
+  return findAll(view, ScreenSummaryContent)
+    .flatMap((summary) => summary.getSubtreeNodes())
+    .map((node) => node.accessibleParagraph ?? node.innerContent ?? "")
+    .filter((text) => /host star/i.test(text))
+    .join(" ");
+}
+
 enableAssert(); // so that an invalid option or Property dependency fails here, as in the sim
 
+const preferences = new ExtrasolarPlanetsPreferencesModel();
+
 const SCREENS = [RadialVelocityScreen, TransitScreen].map((ScreenClass) => {
-  const screen = new ScreenClass({
+  const screen = new ScreenClass(preferences, {
     name: new StringProperty(ScreenClass.name),
     tandem: Tandem.OPT_OUT,
     backgroundColorProperty: ExtrasolarPlanetsColors.backgroundColorProperty,
@@ -57,6 +75,23 @@ for (const { name, model, view } of SCREENS) {
         expect(ariaValueText).toBeTruthy();
         expect(ariaValueText).not.toContain("<");
       }
+    });
+
+    it("leaves calculated results out of the panel and the spoken summary when they are turned off", () => {
+      const readouts = () =>
+        findAll(view, RichText).filter((text) => /period|amplitude|Eclipse/i.test(text.string) && isShown(text, view))
+          .length;
+      const numbers = () => /\d/.test(currentDetails(view).replace(/[OBAFGKM]\d/, ""));
+      const shown = readouts();
+      expect(shown).toBeGreaterThanOrEqual(2);
+      expect(numbers()).toBe(true);
+      preferences.readoutsVisibleProperty.value = false;
+      expect(readouts()).toBe(shown - (name === "TransitScreen" ? 3 : 2));
+      expect(numbers()).toBe(false);
+      expect(currentDetails(view)).toContain("hidden");
+      preferences.reset();
+      expect(readouts()).toBe(shown);
+      expect(numbers()).toBe(true);
     });
   });
 }

@@ -18,6 +18,7 @@
  * so the view has no step() of its own.
  */
 
+import type { TReadOnlyProperty } from "scenerystack/axon";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
 import { StringUtils } from "scenerystack/phetcommon";
 import { Node, Rectangle } from "scenerystack/scenery";
@@ -45,11 +46,15 @@ export type RadialVelocityScreenViewOptions = ScreenViewOptions;
 const PHASE_DECIMAL_PLACES = 3;
 
 export class RadialVelocityScreenView extends ScreenView {
-  public constructor(model: RadialVelocityModel, providedOptions?: RadialVelocityScreenViewOptions) {
+  public constructor(
+    model: RadialVelocityModel,
+    readoutsVisibleProperty: TReadOnlyProperty<boolean>,
+    providedOptions?: RadialVelocityScreenViewOptions,
+  ) {
     // ── Accessibility: screen summary ───────────────────────────────────────────
     const options = optionize<RadialVelocityScreenViewOptions, EmptySelfOptions, ScreenViewOptions>()(
       {
-        screenSummaryContent: new RadialVelocityScreenSummaryContent(model),
+        screenSummaryContent: new RadialVelocityScreenSummaryContent(model, readoutsVisibleProperty),
       },
       providedOptions,
     );
@@ -85,7 +90,7 @@ export class RadialVelocityScreenView extends ScreenView {
     this.addChild(chartNode);
 
     // ── Bottom: grouped control panel spanning the screen width ─────────────────
-    const controlPanel = new RadialVelocityControlPanel(model, comboBoxListParent);
+    const controlPanel = new RadialVelocityControlPanel(model, comboBoxListParent, readoutsVisibleProperty);
     const bottomStripHeight = 44; // room for the time control + Reset All below
     const panelTop = orbitViews.bottom + 10;
     const panelMaxHeight = this.layoutBounds.maxY - SCREEN_VIEW_MARGIN - bottomStripHeight - panelTop;
@@ -153,8 +158,11 @@ export class RadialVelocityScreenView extends ScreenView {
     // The model applies a preset before this listener runs, so the readouts are already final.
     const responses = StringManager.getInstance().getRadialVelocityA11yStrings().responses;
     const describePreset = (): void => {
+      const pattern = readoutsVisibleProperty.value
+        ? responses.presetAppliedPatternStringProperty
+        : responses.presetAppliedHiddenPatternStringProperty;
       this.addAccessibleResponse(
-        StringUtils.fillIn(responses.presetAppliedPatternStringProperty.value, {
+        StringUtils.fillIn(pattern.value, {
           preset: presetNameText(model.presetProperty.value.name),
           period: formatSignificant(model.periodDaysProperty.value),
           amplitude: formatSignificant(model.amplitudeProperty.value),

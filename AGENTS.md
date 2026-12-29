@@ -22,7 +22,7 @@ Shared code uses the `ExtrasolarPlanets` prefix; per-screen code uses `RadialVel
 | Animation | `src/common/TimeModel.ts` (composed into both screen models) |
 | Colors / constants | `src/ExtrasolarPlanetsConstants.ts`, `src/ExtrasolarPlanetsColors.ts` |
 | Strings | `src/i18n/StringManager.ts` |
-| Query parameters | `src/preferences/extrasolarPlanetsQueryParameters.ts`: `rvPreset`, `transitPreset` (startup-only; no Preferences controls) |
+| Query parameters | `src/preferences/extrasolarPlanetsQueryParameters.ts`: `rvPreset`, `transitPreset` (startup-only) and the `readouts` preference (hides calculated results, also from screen-reader text) |
 | Entry | `src/main.ts` |
 
 ## Model

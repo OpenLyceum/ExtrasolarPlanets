@@ -10,9 +10,10 @@
  * system period, transit depth/duration, and host-star spectral type —
  * substituted into a localized pattern. A second pattern covers the
  * non-transiting case (e.g. when the inclination lifts the planet clear of the
- * stellar disk), selected from `eclipseInterval.occurs`.
+ * stellar disk), selected from `eclipseInterval.occurs`. With the readouts turned off in
+ * Preferences, both patterns leave the numbers out.
  */
-import { DerivedProperty } from "scenerystack/axon";
+import { DerivedProperty, type TReadOnlyProperty } from "scenerystack/axon";
 import { StringUtils } from "scenerystack/phetcommon";
 import { ScreenSummaryContent } from "scenerystack/sim";
 import { formatSignificant } from "../../common/view/formatSignificant.js";
@@ -20,8 +21,26 @@ import { StringManager } from "../../i18n/StringManager.js";
 import type { TransitModel } from "../model/TransitModel.js";
 
 export class TransitScreenSummaryContent extends ScreenSummaryContent {
-  public constructor(model: TransitModel) {
+  public constructor(model: TransitModel, readoutsVisibleProperty: TReadOnlyProperty<boolean>) {
     const a11y = StringManager.getInstance().getTransitA11yStrings();
+
+    // The pair of patterns, with or without the calculated results.
+    const transitingPatternProperty = new DerivedProperty(
+      [
+        readoutsVisibleProperty,
+        a11y.currentDetailsTransitingPatternStringProperty,
+        a11y.currentDetailsTransitingHiddenPatternStringProperty,
+      ],
+      (readoutsVisible, pattern, hiddenPattern) => (readoutsVisible ? pattern : hiddenPattern),
+    );
+    const noTransitPatternProperty = new DerivedProperty(
+      [
+        readoutsVisibleProperty,
+        a11y.currentDetailsNoTransitPatternStringProperty,
+        a11y.currentDetailsNoTransitHiddenPatternStringProperty,
+      ],
+      (readoutsVisible, pattern, hiddenPattern) => (readoutsVisible ? pattern : hiddenPattern),
+    );
 
     const currentDetailsProperty = new DerivedProperty(
       [
@@ -30,8 +49,8 @@ export class TransitScreenSummaryContent extends ScreenSummaryContent {
         model.eclipseDurationHoursProperty,
         model.eclipseDepthProperty,
         model.starPropertiesProperty,
-        a11y.currentDetailsTransitingPatternStringProperty,
-        a11y.currentDetailsNoTransitPatternStringProperty,
+        transitingPatternProperty,
+        noTransitPatternProperty,
         a11y.unknownSpectralTypeStringProperty,
       ],
       (period, interval, duration, depth, star, transitingPattern, noTransitPattern, unknownType) => {

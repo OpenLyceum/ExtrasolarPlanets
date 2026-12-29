@@ -9,10 +9,11 @@
  * `currentDetailsContent` is a LIVE `DerivedProperty` over the model state — the
  * orbital period, RV semi-amplitude, and host-star spectral type — substituted
  * into a localized pattern, so the paragraph is re-announced as the user changes
- * the system. (Plain string substitution rather than PatternStringProperty
+ * the system. With the readouts turned off in Preferences, the numbers are left out here
+ * too. (Plain string substitution rather than PatternStringProperty
  * because this is screen-reader text — no rich-text markup is wanted here.)
  */
-import { DerivedProperty } from "scenerystack/axon";
+import { DerivedProperty, type TReadOnlyProperty } from "scenerystack/axon";
 import { StringUtils } from "scenerystack/phetcommon";
 import { ScreenSummaryContent } from "scenerystack/sim";
 import { formatSignificant } from "../../common/view/formatSignificant.js";
@@ -20,7 +21,7 @@ import { StringManager } from "../../i18n/StringManager.js";
 import type { RadialVelocityModel } from "../model/RadialVelocityModel.js";
 
 export class RadialVelocityScreenSummaryContent extends ScreenSummaryContent {
-  public constructor(model: RadialVelocityModel) {
+  public constructor(model: RadialVelocityModel, readoutsVisibleProperty: TReadOnlyProperty<boolean>) {
     const a11y = StringManager.getInstance().getRadialVelocityA11yStrings();
 
     const currentDetailsProperty = new DerivedProperty(
@@ -28,11 +29,13 @@ export class RadialVelocityScreenSummaryContent extends ScreenSummaryContent {
         model.periodDaysProperty,
         model.amplitudeProperty,
         model.starPropertiesProperty,
+        readoutsVisibleProperty,
         a11y.currentDetailsPatternStringProperty,
+        a11y.currentDetailsHiddenPatternStringProperty,
         a11y.unknownSpectralTypeStringProperty,
       ],
-      (period, amplitude, star, pattern, unknownType) =>
-        StringUtils.fillIn(pattern, {
+      (period, amplitude, star, readoutsVisible, pattern, hiddenPattern, unknownType) =>
+        StringUtils.fillIn(readoutsVisible ? pattern : hiddenPattern, {
           period: formatSignificant(period),
           amplitude: formatSignificant(amplitude),
           type: star.spectralType?.label ?? unknownType,

@@ -110,7 +110,8 @@
       },
       "unknownSpectralType": "unknown",
       "responses": {
-        "presetAppliedPattern": "{{preset}} selected. The planet orbits every {{period}} days, and the star's velocity amplitude is {{amplitude}} meters per second."
+        "presetAppliedPattern": "{{preset}} selected. The planet orbits every {{period}} days, and the star's velocity amplitude is {{amplitude}} meters per second.",
+        "presetAppliedHiddenPattern": "{{preset}} selected."
       },
       "helpText": {
         "preset": "Load a preset planetary system to set planet mass, star mass, and orbital parameters together.",
@@ -125,7 +126,8 @@
         "showMultipleViews": "Toggle between the single two-dimensional orbit view and a four-panel display with side, Earth, 2D, and 3D views.",
         "restorePreset": "Set the sliders back to the values of the selected preset. Available once a slider has changed one of them.",
         "phase": "Move the planet along its orbit and the cursor along the velocity curve. Moving the slider pauses the animation."
-      }
+      },
+      "currentDetailsHiddenPattern": "The host star is a {{type}} star. Calculated results are hidden."
     },
     "transit": {
       "screenSummary": {
@@ -142,7 +144,8 @@
       "responses": {
         "presetAppliedPattern": "{{preset}} selected. {{state}}",
         "transitsPattern": "The planet transits its star, blocking {{depth}} of its light for {{duration}} hours.",
-        "noTransit": "The planet does not transit its star."
+        "noTransit": "The planet does not transit its star.",
+        "transits": "The planet transits its star."
       },
       "helpText": {
         "preset": "Load a preset planetary system to set planet, star, and orbital parameters together.",
@@ -155,7 +158,9 @@
         "noise": "Adjust the random flux scatter added to the simulated light-curve measurements on a logarithmic scale.",
         "restorePreset": "Set the sliders back to the values of the selected preset. Available once a slider has changed one of them.",
         "phase": "Move the planet across its star and the cursor along the light curve. Moving the slider pauses the animation."
-      }
+      },
+      "currentDetailsTransitingHiddenPattern": "The planet transits its star. The host star is a {{type}} star. Calculated results are hidden.",
+      "currentDetailsNoTransitHiddenPattern": "The planet does not transit its star. The host star is a {{type}} star. Calculated results are hidden."
     },
     "values": {
       "oneJupiterMassPattern": "{{value}} Jupiter mass",
@@ -167,6 +172,8 @@
     }
   },
   "preferences": {
-    "title": "Simulation"
+    "title": "Simulation",
+    "readouts": "Show calculated results",
+    "readoutsDescription": "Turn this off to have students find the period, velocity amplitude, transit depth and transit duration from the graphs."
   }
 }

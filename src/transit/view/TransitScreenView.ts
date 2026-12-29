@@ -17,6 +17,7 @@
  * so the view has no step() of its own.
  */
 
+import type { TReadOnlyProperty } from "scenerystack/axon";
 import { DerivedProperty } from "scenerystack/axon";
 import { type EmptySelfOptions, optionize } from "scenerystack/phet-core";
 import { StringUtils } from "scenerystack/phetcommon";
@@ -45,10 +46,14 @@ export type TransitScreenViewOptions = ScreenViewOptions;
 const PHASE_DECIMAL_PLACES = 5;
 
 export class TransitScreenView extends ScreenView {
-  public constructor(model: TransitModel, providedOptions?: TransitScreenViewOptions) {
+  public constructor(
+    model: TransitModel,
+    readoutsVisibleProperty: TReadOnlyProperty<boolean>,
+    providedOptions?: TransitScreenViewOptions,
+  ) {
     const options = optionize<TransitScreenViewOptions, EmptySelfOptions, ScreenViewOptions>()(
       {
-        screenSummaryContent: new TransitScreenSummaryContent(model),
+        screenSummaryContent: new TransitScreenSummaryContent(model, readoutsVisibleProperty),
       },
       providedOptions,
     );
@@ -84,7 +89,7 @@ export class TransitScreenView extends ScreenView {
     this.addChild(chartNode);
 
     // ── Bottom: grouped control panel spanning the screen width ─────────────────
-    const controlPanel = new TransitControlPanel(model, comboBoxListParent);
+    const controlPanel = new TransitControlPanel(model, comboBoxListParent, readoutsVisibleProperty);
     const bottomStripHeight = 44; // room for the time control + Reset All below
     const panelTop = transitViz.bottom + 10;
     const panelMaxHeight = this.layoutBounds.maxY - SCREEN_VIEW_MARGIN - bottomStripHeight - panelTop;
@@ -152,13 +157,18 @@ export class TransitScreenView extends ScreenView {
     // Announce when a slider change makes the transit start or stop, and what a preset gives.
     // A preset sets its parameters one at a time, so only its final state is described.
     const responses = StringManager.getInstance().getTransitA11yStrings().responses;
-    const transitDescription = (): string =>
-      model.eclipseIntervalProperty.value.occurs
-        ? StringUtils.fillIn(responses.transitsPatternStringProperty.value, {
-            depth: formatSignificant(model.eclipseDepthProperty.value),
-            duration: formatSignificant(model.eclipseDurationHoursProperty.value),
-          })
-        : responses.noTransitStringProperty.value;
+    const transitDescription = (): string => {
+      if (!model.eclipseIntervalProperty.value.occurs) {
+        return responses.noTransitStringProperty.value;
+      }
+      if (!readoutsVisibleProperty.value) {
+        return responses.transitsStringProperty.value;
+      }
+      return StringUtils.fillIn(responses.transitsPatternStringProperty.value, {
+        depth: formatSignificant(model.eclipseDepthProperty.value),
+        duration: formatSignificant(model.eclipseDurationHoursProperty.value),
+      });
+    };
     const transitsProperty = new DerivedProperty([model.eclipseIntervalProperty], (interval) => interval.occurs);
     transitsProperty.lazyLink(() => {
       if (!model.isApplyingPreset) {

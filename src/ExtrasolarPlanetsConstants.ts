@@ -445,3 +445,15 @@ ExtrasolarPlanetsNamespace.register("ExtrasolarPlanetsConstants", {
   TRANSIT_NO_MEASUREMENTS_NOISE,
   CHART_NOISE_MARGIN_SIGMAS,
 });
+
+/** Settings for preferences/ExtrasolarPlanetsPreferencesNode.ts (px). */
+export const EXTRASOLAR_PLANETS_PREFERENCES_NODE_SETTINGS = {
+  /** Control label font size (px). */
+  LABEL_FONT_SIZE: 14,
+  /** Font size (px) and line width (px) of the sentence that explains the control. */
+  DESCRIPTION_FONT_SIZE: 12,
+  DESCRIPTION_LINE_WRAP: 440,
+  HEADER_FONT_SIZE: 18,
+  /** VBox spacing between preference rows. */
+  SPACING: 12,
+};

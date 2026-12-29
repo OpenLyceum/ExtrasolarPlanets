@@ -11,9 +11,9 @@
  * 2. If it should also be user-editable at runtime, surface it as a preference
  *    in ExtrasolarPlanetsPreferencesModel (initialize that Property from this query parameter).
  *
- * Both parameters below are startup-only: each screen already has a preset combo
+ * `rvPreset` and `transitPreset` are startup-only: each screen already has a preset combo
  * box, so they choose where the screen (and its Reset All) starts rather than
- * adding a Preferences control.
+ * adding a Preferences control. `readouts` is the initial value of a preference.
  *
  * Usage: append e.g. `?transitPreset=6` to the sim URL to open the Transit
  * screen on HD 209458 b.
@@ -49,6 +49,18 @@ const extrasolarPlanetsQueryParameters = QueryStringMachine.getAll({
     defaultValue: 1,
     public: true,
     isValidValue: (value: number) => Number.isInteger(value) && value >= 1 && value <= TRANSIT_PRESETS.length,
+  },
+  /**
+   * Whether the results the sim calculates are shown: orbital period, velocity
+   * amplitude, transit depth and transit duration. On by default. Turn it off for
+   * a lab in which students measure these on the graphs. Screen-reader text leaves
+   * them out too. Also in Preferences → Simulation, since the play area has no
+   * control for it.
+   */
+  readouts: {
+    type: "boolean",
+    defaultValue: true,
+    public: true,
   },
 });
 

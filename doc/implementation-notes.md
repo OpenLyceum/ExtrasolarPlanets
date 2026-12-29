@@ -17,7 +17,7 @@ src/common/view/                    chartUtils, createNumberControl, createPhase
 src/radial-velocity/                RadialVelocityModel; view: chart, OrbitViewsNode, control panel
 src/transit/                        TransitModel + EclipseGeometry (pure Flash Lightcurve port);
                                     view: chart, TransitVisualizationNode, control panel
-src/preferences/                    startup query parameters (rvPreset, transitPreset); no Preferences controls
+src/preferences/                    startup query parameters (rvPreset, transitPreset) and the readouts preference
 ```
 
 **Layout** (1024×618): top row is a square visualization (sized to the chart height), then the
@@ -97,13 +97,17 @@ Presets: `RADIAL_VELOCITY_PRESETS` (7) and `TRANSIT_PRESETS` (11), in `Extrasola
 
 ## Query parameters
 
-Both are startup-only, declared in `src/preferences/extrasolarPlanetsQueryParameters.ts`, and have
-no Preferences control because each screen already has a preset combo box.
+Declared in `src/preferences/extrasolarPlanetsQueryParameters.ts`. The presets are startup-only and
+have no Preferences control because each screen already has a preset combo box. `readouts` is a
+preference (Preferences → Simulation), because the play area has no control for it: it applies at
+once on both screens and Reset All leaves it alone. Text that states a calculated result, spoken or
+shown, must follow `readoutsVisibleProperty`.
 
 | Parameter | Type | Default | Effect |
 |---|---|---|---|
 | `rvPreset` | integer 1–7 | 1 | Radial Velocity starts on that preset (its number in the combo box). |
 | `transitPreset` | integer 1–11 | 1 | Transit starts on that preset, e.g. `6` = HD 209458 b. |
+| `readouts` | boolean | `true` | Shows the calculated period, velocity amplitude, transit depth and duration. |
 
 Each `*Screen.ts` looks the number up in `RADIAL_VELOCITY_PRESETS` / `TRANSIT_PRESETS` and passes
 the preset to the model constructor. The model applies it and then makes it the initial value of

@@ -32,17 +32,17 @@ onReadyToLaunch(() => {
   const stringManager = StringManager.getInstance();
   const screenNames = stringManager.getScreenNames();
 
-  // Simulation-specific preferences (empty scaffold until real prefs are added).
+  // Simulation-specific preferences (initial values from the query parameters).
   const simPreferences = new ExtrasolarPlanetsPreferencesModel(Tandem.ROOT.createTandem("preferences"));
 
   const screens = [
-    new RadialVelocityScreen({
+    new RadialVelocityScreen(simPreferences, {
       // The screen name Property updates automatically when the locale changes
       name: screenNames.radialVelocityStringProperty,
       tandem: Tandem.ROOT.createTandem("radialVelocityScreen"),
       backgroundColorProperty: ExtrasolarPlanetsColors.backgroundColorProperty,
     }),
-    new TransitScreen({
+    new TransitScreen(simPreferences, {
       // The screen name Property updates automatically when the locale changes
       name: screenNames.transitStringProperty,
       tandem: Tandem.ROOT.createTandem("transitScreen"),

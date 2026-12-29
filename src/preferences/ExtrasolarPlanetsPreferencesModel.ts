@@ -2,23 +2,28 @@
  * ExtrasolarPlanetsPreferencesModel.ts
  *
  * Model for the simulation-specific preferences shown in Preferences →
- * Simulation. Currently empty — add Properties here when the sim gains real
- * preferences. The constructor keeps an optional tandem so main.ts can pass
- * one without changing call sites when preferences are added later.
+ * Simulation. Each preference Property takes its initial value from the
+ * corresponding query parameter in extrasolarPlanetsQueryParameters. Reset All leaves
+ * preferences alone. The other query parameters only preset play-area controls.
  */
 
+import { BooleanProperty } from "scenerystack/axon";
 import type { Tandem } from "scenerystack/tandem";
 import ExtrasolarPlanetsNamespace from "../ExtrasolarPlanetsNamespace.js";
-import "./extrasolarPlanetsQueryParameters.js";
+import extrasolarPlanetsQueryParameters from "./extrasolarPlanetsQueryParameters.js";
 
 export class ExtrasolarPlanetsPreferencesModel {
-  // biome-ignore lint/complexity/noUselessConstructor: tandem reserved for future preference Properties
-  public constructor(_tandem?: Tandem) {
-    // No sim-specific preferences yet.
+  /** Whether calculated results (period, amplitude, transit depth and duration) are shown and spoken. */
+  public readonly readoutsVisibleProperty: BooleanProperty;
+
+  public constructor(tandem?: Tandem) {
+    this.readoutsVisibleProperty = new BooleanProperty(extrasolarPlanetsQueryParameters.readouts, {
+      ...(tandem && { tandem: tandem.createTandem("readoutsVisibleProperty") }),
+    });
   }
 
   public reset(): void {
-    // No-op until preferences are added.
+    this.readoutsVisibleProperty.reset();
   }
 }
 

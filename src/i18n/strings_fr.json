@@ -110,7 +110,8 @@
       },
       "unknownSpectralType": "inconnu",
       "responses": {
-        "presetAppliedPattern": "{{preset}} sélectionné. La planète orbite tous les {{period}} jours et l'amplitude de vitesse de l'étoile est de {{amplitude}} mètres par seconde."
+        "presetAppliedPattern": "{{preset}} sélectionné. La planète orbite tous les {{period}} jours et l'amplitude de vitesse de l'étoile est de {{amplitude}} mètres par seconde.",
+        "presetAppliedHiddenPattern": "{{preset}} sélectionné."
       },
       "helpText": {
         "preset": "Chargez un système planétaire prédéfini pour régler simultanément la masse de la planète, la masse de l'étoile et les paramètres orbitaux.",
@@ -125,7 +126,8 @@
         "showMultipleViews": "Basculez entre la vue orbitale bidimensionnelle unique et l'affichage à quatre vues (latérale, depuis la Terre, 2D et 3D).",
         "restorePreset": "Remettez les curseurs aux valeurs du système prédéfini sélectionné. Disponible dès qu'un curseur a modifié l'une d'elles.",
         "phase": "Déplacez la planète sur son orbite et le repère sur la courbe de vitesse. Déplacer le curseur met l'animation en pause."
-      }
+      },
+      "currentDetailsHiddenPattern": "L'étoile hôte est une étoile de type {{type}}. Les résultats calculés sont masqués."
     },
     "transit": {
       "screenSummary": {
@@ -142,7 +144,8 @@
       "responses": {
         "presetAppliedPattern": "{{preset}} sélectionné. {{state}}",
         "transitsPattern": "La planète transite devant son étoile et bloque {{depth}} de sa lumière pendant {{duration}} heures.",
-        "noTransit": "La planète ne transite pas devant son étoile."
+        "noTransit": "La planète ne transite pas devant son étoile.",
+        "transits": "La planète transite devant son étoile."
       },
       "helpText": {
         "preset": "Chargez un système planétaire prédéfini pour régler simultanément la planète, l'étoile et les paramètres orbitaux.",
@@ -155,7 +158,9 @@
         "noise": "Ajustez la dispersion aléatoire de flux ajoutée aux mesures simulées de la courbe de lumière sur une échelle logarithmique.",
         "restorePreset": "Remettez les curseurs aux valeurs du système prédéfini sélectionné. Disponible dès qu'un curseur a modifié l'une d'elles.",
         "phase": "Déplacez la planète devant son étoile et le repère sur la courbe de lumière. Déplacer le curseur met l'animation en pause."
-      }
+      },
+      "currentDetailsTransitingHiddenPattern": "La planète transite devant son étoile. L'étoile hôte est une étoile de type {{type}}. Les résultats calculés sont masqués.",
+      "currentDetailsNoTransitHiddenPattern": "La planète ne transite pas devant son étoile. L'étoile hôte est une étoile de type {{type}}. Les résultats calculés sont masqués."
     },
     "values": {
       "oneJupiterMassPattern": "{{value}} masse de Jupiter",
@@ -167,6 +172,8 @@
     }
   },
   "preferences": {
-    "title": "Simulation"
+    "title": "Simulation",
+    "readouts": "Afficher les résultats calculés",
+    "readoutsDescription": "Désactivez cette option pour que les élèves trouvent sur les graphiques la période, l’amplitude de vitesse, ainsi que la profondeur et la durée du transit."
   }
 }

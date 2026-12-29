@@ -12,6 +12,7 @@ SceneryStack port of the NAAP *Extrasolar Planets* lab — two screens for the r
 
 - Two screens: **Radial Velocity** and **Transit**, with shared orbital / star-property math
 - Shareable start-up presets: `?rvPreset=5` or `?transitPreset=6` open a screen on a real planet
+- Calculated results can be hidden (Preferences or `?readouts=false`) so students measure them on the graphs
 - English, Spanish, and French localization via `StringManager`
 - Default and projector color profiles
 - Progressive Web App (installable, offline-capable)

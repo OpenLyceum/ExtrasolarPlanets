@@ -12,6 +12,7 @@ import type { Tandem } from "scenerystack/tandem";
 import { createRadialVelocityIcon } from "../common/ExtrasolarPlanetsScreenIcons.js";
 import ExtrasolarPlanetsColors from "../ExtrasolarPlanetsColors.js";
 import { RADIAL_VELOCITY_DEFAULT_PRESET, RADIAL_VELOCITY_PRESETS } from "../ExtrasolarPlanetsConstants.js";
+import type { ExtrasolarPlanetsPreferencesModel } from "../preferences/ExtrasolarPlanetsPreferencesModel.js";
 import extrasolarPlanetsQueryParameters from "../preferences/extrasolarPlanetsQueryParameters.js";
 import { RadialVelocityModel } from "./model/RadialVelocityModel.js";
 import { RadialVelocityKeyboardHelpContent } from "./view/RadialVelocityKeyboardHelpContent.js";
@@ -21,7 +22,7 @@ import { RadialVelocityScreenView } from "./view/RadialVelocityScreenView.js";
 type RadialVelocityScreenOptions = ScreenOptions & { tandem: Tandem };
 
 export class RadialVelocityScreen extends Screen<RadialVelocityModel, RadialVelocityScreenView> {
-  public constructor(options: RadialVelocityScreenOptions) {
+  public constructor(preferences: ExtrasolarPlanetsPreferencesModel, options: RadialVelocityScreenOptions) {
     super(
       // Model factory — called once when the screen is first shown
       () =>
@@ -30,7 +31,7 @@ export class RadialVelocityScreen extends Screen<RadialVelocityModel, RadialVelo
         ),
       // View factory — receives the model instance
       (model) =>
-        new RadialVelocityScreenView(model, {
+        new RadialVelocityScreenView(model, preferences.readoutsVisibleProperty, {
           tandem: options.tandem.createTandem("view"),
         }),
       optionize<RadialVelocityScreenOptions, EmptySelfOptions, ScreenOptions>()(

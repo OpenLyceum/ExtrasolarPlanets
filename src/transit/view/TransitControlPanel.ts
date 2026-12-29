@@ -42,7 +42,7 @@ export class TransitControlPanel extends ExtrasolarPlanetsPanel {
   /** Sets the sliders back to the selected preset; enabled once one of them has moved away from it. */
   public readonly restorePresetButton: TextPushButton;
 
-  public constructor(model: TransitModel, listParent: Node) {
+  public constructor(model: TransitModel, listParent: Node, readoutsVisibleProperty: TReadOnlyProperty<boolean>) {
     const strings = StringManager.getInstance().getTransitStrings();
     const units = StringManager.getInstance().getUnitStrings();
     const presetStrings = StringManager.getInstance().getPresetStrings();
@@ -213,6 +213,7 @@ export class TransitControlPanel extends ExtrasolarPlanetsPanel {
         fill: ExtrasolarPlanetsColors.textColorProperty,
         font: new PhetFont(12),
         maxWidth: 170,
+        visibleProperty: readoutsVisibleProperty,
       });
 
     const periodReadout = readoutText(

@@ -39,7 +39,11 @@ export class RadialVelocityControlPanel extends ExtrasolarPlanetsPanel {
   /** Sets the sliders back to the selected preset; enabled once one of them has moved away from it. */
   public readonly restorePresetButton: TextPushButton;
 
-  public constructor(model: RadialVelocityModel, listParent: Node) {
+  public constructor(
+    model: RadialVelocityModel,
+    listParent: Node,
+    readoutsVisibleProperty: TReadOnlyProperty<boolean>,
+  ) {
     const strings = StringManager.getInstance().getRadialVelocityStrings();
     const units = StringManager.getInstance().getUnitStrings();
     const presetStrings = StringManager.getInstance().getPresetStrings();
@@ -204,17 +208,23 @@ export class RadialVelocityControlPanel extends ExtrasolarPlanetsPanel {
       model.starPropertiesProperty,
       strings.readouts.starTypePatternStringProperty,
     );
+    const readoutOptions = {
+      fill: ExtrasolarPlanetsColors.textColorProperty,
+      font: new PhetFont(12),
+      maxWidth: 170,
+      visibleProperty: readoutsVisibleProperty,
+    };
     const periodReadout = new RichText(
       new PatternStringProperty(strings.readouts.systemPeriodPatternStringProperty, {
         value: new DerivedProperty([model.periodDaysProperty], formatSignificant),
       }),
-      { fill: ExtrasolarPlanetsColors.textColorProperty, font: new PhetFont(12), maxWidth: 170 },
+      readoutOptions,
     );
     const amplitudeReadout = new RichText(
       new PatternStringProperty(strings.readouts.amplitudePatternStringProperty, {
         value: new DerivedProperty([model.amplitudeProperty], formatSignificant),
       }),
-      { fill: ExtrasolarPlanetsColors.textColorProperty, font: new PhetFont(12), maxWidth: 170 },
+      readoutOptions,
     );
 
     // ── Grouped columns: presets / planet / orbit / star / measurements ─────────

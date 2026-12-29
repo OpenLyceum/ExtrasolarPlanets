@@ -110,7 +110,8 @@
       },
       "unknownSpectralType": "desconocido",
       "responses": {
-        "presetAppliedPattern": "{{preset}} seleccionado. El planeta orbita cada {{period}} días y la amplitud de velocidad de la estrella es de {{amplitude}} metros por segundo."
+        "presetAppliedPattern": "{{preset}} seleccionado. El planeta orbita cada {{period}} días y la amplitud de velocidad de la estrella es de {{amplitude}} metros por segundo.",
+        "presetAppliedHiddenPattern": "{{preset}} seleccionado."
       },
       "helpText": {
         "preset": "Carga un sistema planetario predefinido para establecer a la vez la masa del planeta, la masa de la estrella y los parámetros orbitales.",
@@ -125,7 +126,8 @@
         "showMultipleViews": "Alterna entre una sola vista orbital bidimensional y una pantalla de cuatro paneles con vistas lateral, desde la Tierra, 2D y 3D.",
         "restorePreset": "Devuelve los controles deslizantes a los valores del sistema predefinido seleccionado. Disponible cuando un control ha cambiado alguno de ellos.",
         "phase": "Mueve el planeta por su órbita y el cursor por la curva de velocidad. Al mover el control se pausa la animación."
-      }
+      },
+      "currentDetailsHiddenPattern": "La estrella anfitriona es una estrella de tipo {{type}}. Los resultados calculados están ocultos."
     },
     "transit": {
       "screenSummary": {
@@ -142,7 +144,8 @@
       "responses": {
         "presetAppliedPattern": "{{preset}} seleccionado. {{state}}",
         "transitsPattern": "El planeta transita frente a su estrella y bloquea {{depth}} de su luz durante {{duration}} horas.",
-        "noTransit": "El planeta no transita frente a su estrella."
+        "noTransit": "El planeta no transita frente a su estrella.",
+        "transits": "El planeta transita frente a su estrella."
       },
       "helpText": {
         "preset": "Carga un sistema planetario predefinido para establecer a la vez los parámetros del planeta, la estrella y la órbita.",
@@ -155,7 +158,9 @@
         "noise": "Ajusta la dispersión aleatoria de flujo añadida a las mediciones simuladas de la curva de luz en una escala logarítmica.",
         "restorePreset": "Devuelve los controles deslizantes a los valores del sistema predefinido seleccionado. Disponible cuando un control ha cambiado alguno de ellos.",
         "phase": "Mueve el planeta frente a su estrella y el cursor por la curva de luz. Al mover el control se pausa la animación."
-      }
+      },
+      "currentDetailsTransitingHiddenPattern": "El planeta transita frente a su estrella. La estrella anfitriona es una estrella de tipo {{type}}. Los resultados calculados están ocultos.",
+      "currentDetailsNoTransitHiddenPattern": "El planeta no transita frente a su estrella. La estrella anfitriona es una estrella de tipo {{type}}. Los resultados calculados están ocultos."
     },
     "values": {
       "oneJupiterMassPattern": "{{value}} masa de Júpiter",
@@ -167,6 +172,8 @@
     }
   },
   "preferences": {
-    "title": "Simulación"
+    "title": "Simulación",
+    "readouts": "Mostrar los resultados calculados",
+    "readoutsDescription": "Desactive esta opción para que los estudiantes obtengan de las gráficas el periodo, la amplitud de velocidad, y la profundidad y la duración del tránsito."
   }
 }
